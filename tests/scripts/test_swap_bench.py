@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+
+import httpx
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 
 import swap_bench
+
+from privy_council.config import OllamaModelConfig
 
 
 def _call(model: str, index: int, total: float) -> swap_bench.Call:
@@ -35,3 +41,31 @@ def test_failed_loads_are_counted_and_left_out_of_the_times():
         "a,b: a first 7.0 s, later median 0.0 s (0 calls)",
         "a,b: b FAILED 1 of 1 loads",
     ]
+
+
+def _client(seen: list[dict]) -> httpx.Client:
+    def handle(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/ps":
+            return httpx.Response(200, json={"models": [{"name": "bolt"}]})
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"load_duration": 2_000_000_000})
+
+    return httpx.Client(base_url="http://ollama", transport=httpx.MockTransport(handle))
+
+
+def _settings() -> SimpleNamespace:
+    config = OllamaModelConfig(think=False, draft_num_predict=0)
+    return SimpleNamespace(ollama=SimpleNamespace(models={"bolt": config}))
+
+
+def test_the_configured_draft_option_is_sent_like_the_engine():
+    seen: list[dict] = []
+    load_s, _, resident, error = swap_bench.call(_client(seen), _settings(), "bolt")
+    assert seen[0]["options"]["draft_num_predict"] == 0
+    assert (load_s, resident, error) == (2.0, ["bolt"], "")
+
+
+def test_the_draft_option_can_be_left_out_to_reproduce_the_old_failure():
+    seen: list[dict] = []
+    swap_bench.call(_client(seen), _settings(), "bolt", engine_draft=False)
+    assert "draft_num_predict" not in seen[0]["options"]

@@ -29,6 +29,16 @@ repair = true   # M19 bench 2026-11-15: fixes its flagged drafts (gemma 21/21, B
 num_ctx = 12288   # 8k dropped every recent message once a file was attached (spike 5)
 think = false   # thinks by default; at ~5 tok/s a draft would take minutes
 
+# qwen3.8-flash-next: 125B MoE (~6B active), unsloth UD-IQ4_XS GGUF merged and imported
+# by hand (Ollama can't pull sharded GGUFs), 93.7 GB, ~75 % on CPU at 12k; ~19 tok/s,
+# 25-65 s turns. Seats since 2026-11-29 (replay benches, docs/plan-qwen38-flash-next.md):
+# Strategist, Meta, Stoic, Coach (from qwen3.6:27b: fewer slips, ~1.6x faster),
+# Counterfactual (from gemma4) and Logistician (from Super). Swaps with gemma4, qwen3.6
+# and Bolt take ~7-8 s. No repair yet: not benched.
+[ollama.models."qwen3.8-flash-next:iq4xs"]
+num_ctx = 12288
+think = false   # thinks by default
+
 # qwen3.6: 36B MoE (~3B active); runs ~64% CPU / 36% GPU at ~40 tok/s on 12 GB VRAM.
 # Now the Claude fallback only.
 # Benchmarked 2026-10-16: a persona turn takes ~7 s warm, 18 s to load once.
@@ -171,5 +181,5 @@ specialist = "nemotron-3.5-super:latest"
 empiricist = "nemotron-3.5-super:latest"
 counsel = "qwen3.6:27b"
 kindness = "qwen3.6:27b"
-analyst = "nemotron-3.5-bolt:latest"   # its local model until 2026-11-25
-macro = "nemotron-3.5-bolt:latest"     # same
+analyst = "qwen3.8-flash-next:iq4xs"   # 2026-11-29: updates after a conceded error, unlike Bolt
+macro = "nemotron-3.5-bolt:latest"     # its local model until 2026-11-25

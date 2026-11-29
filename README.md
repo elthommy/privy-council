@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/d333134b-8f4b-471b-b7f6-07eda01f0c05
 
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 - The `claude` CLI, logged in (`claude` once, interactively). `ANTHROPIC_API_KEY` is removed from its environment: council never uses the API.
-- [Ollama](https://ollama.com) with the models the personas use (see `council personas list`), e.g. `ollama pull qwen3.6:27b`, `ollama pull gemma4:26b`, `ollama pull muse-glimmer:30b`, `ollama pull nemotron-3.5-super` (and `qwen3.6:latest` if you turn on the Claude fallback, `gpt-oss:120b` for local-only mode).
+- [Ollama](https://ollama.com) with the models the personas use (see `council personas list`), e.g. `ollama pull qwen3.6:27b`, `ollama pull gemma4:26b`, `ollama pull muse-glimmer:30b`, `ollama pull nemotron-3.5-super` (and `qwen3.6:latest` if you turn on the Claude fallback, `gpt-oss:120b` for local-only mode). `qwen3.8-flash-next:iq4xs` has no Ollama tag: import unsloth's UD-IQ4_XS GGUF with `scripts/ollama_import_sharded.py` (see `docs/ollama-sharded-gguf.md`).
 
 ```bash
 uv sync
@@ -250,11 +250,11 @@ Current models (the persona files are the source of truth; `council personas lis
 | Historian | advisor | Claude `sonnet` | politics, history |
 | Specialist | advisor | Claude `sonnet` | purchases |
 | Optimist | advisor | `qwen3.6:27b` | career |
-| Stoic | advisor | `qwen3.6:27b` | wellbeing |
-| Coach | advisor | `qwen3.6:27b` | wellbeing |
+| Stoic | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
+| Coach | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
 | Plato | advisor | `qwen3.6:27b` | salon |
 | Epicurus | advisor | `qwen3.6:27b` | salon |
-| Strategist | advisor | `qwen3.6:27b` | geopolitics, history |
+| Strategist | advisor | `qwen3.8-flash-next:iq4xs` | geopolitics, history |
 | Sociologist | advisor | `qwen3.6:27b` | politics |
 | Contrarian | devil_advocate | `gemma4:26b` | finance, career, wellbeing, geopolitics, purchases, gacha, economics |
 | Fixer | advisor | `gemma4:26b` | purchases |
@@ -262,7 +262,7 @@ Current models (the persona files are the source of truth; `council personas lis
 | Socrates | advisor | `gemma4:26b` | salon |
 | Nietzsche | advisor | `gemma4:26b` | salon |
 | Steelman | devil_advocate | `gemma4:26b` | politics |
-| Counterfactual | devil_advocate | `gemma4:26b` | history |
+| Counterfactual | devil_advocate | `qwen3.8-flash-next:iq4xs` | history |
 | Pragmatist | advisor | `muse-glimmer:30b` | finance, purchases |
 | Analyst | advisor | `nemotron-3.5-super:latest` | economics |
 | Realist | advisor | `nemotron-3.5-super` | geopolitics |
@@ -270,9 +270,9 @@ Current models (the persona files are the source of truth; `council personas lis
 | Economist | advisor | `nemotron-3.5-super:latest` | geopolitics |
 | Macro | advisor | `nemotron-3.5-super:latest` | economics |
 | PolSci | advisor | `nemotron-3.5-super:latest` | politics |
-| Logistician | advisor | `nemotron-3.5-super:latest` | history |
+| Logistician | advisor | `qwen3.8-flash-next:iq4xs` | history |
 | Value | advisor | `nemotron-3.5-super:latest` | purchases |
-| Meta | advisor | `qwen3.6:27b` | gacha |
+| Meta | advisor | `qwen3.8-flash-next:iq4xs` | gacha |
 | Saver | risk_officer | `nemotron-3.5-super:latest` | gacha |
 | Fan | advisor | `muse-glimmer:30b` | gacha |
 | Rigor | risk_officer | `nemotron-3.5-super:latest` | finance, career, purchases |

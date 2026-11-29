@@ -4,8 +4,13 @@ A council whose seats sit on different local models makes Ollama swap them. A bi
 MoE mostly in RAM (qwen3.8-flash-next, nemotron Super) may then be reloaded from
 disk, which adds to every turn after a swap. Each pair is sent `--cycles` times as
 A, B, A, B...: a short "Say OK." with the engine's options (`num_ctx`, `think` from
-the config), so the time is load and prefill, not generation. Every call records
-Ollama's `load_duration`, the wall time and which models stay loaded (`/api/ps`).
+the config, and `draft_num_predict` like the engine), so the time is load and prefill,
+not generation. Every call records Ollama's `load_duration`, the wall time and which
+models stay loaded (`/api/ps`). A failed load is recorded, not raised.
+
+`--pause S` waits S seconds before each call (does a slow unload cause failures?);
+`--ignore-draft-config` leaves `draft_num_predict` out, as `load_gate.py` does without
+`+nodraft` (the 2026-11-24 Bolt draft-model OOM).
 
     uv run python -u scripts/swap_bench.py --pairs qwen3.8-flash-next:iq4xs,gemma4:26b \\
         qwen3.8-flash-next:iq4xs,nemotron-3.5-bolt:latest --cycles 3 \\
@@ -42,10 +47,12 @@ class Call:
     total_s: float
     resident: list[str]
     error: str = ""
+    pause_s: float = 0.0
+    engine_draft: bool = True
 
 
 def call(
-    client: httpx.Client, settings: Settings, model: str
+    client: httpx.Client, settings: Settings, model: str, engine_draft: bool = True
 ) -> tuple[float, float, list[str], str]:
     """Send the short turn to one model; return load and wall seconds, loaded models, error.
 
@@ -53,6 +60,8 @@ def call(
     """
     config = settings.ollama.models.get(model, OllamaModelConfig())
     body = payload(model, config, TURN, think_option(client, model, config))
+    if engine_draft and config.draft_num_predict is not None:
+        body["options"]["draft_num_predict"] = config.draft_num_predict
     start = time.monotonic()
     response = client.post("/api/chat", json=body)
     total = time.monotonic() - start
@@ -62,14 +71,34 @@ def call(
     return round(data.get("load_duration", 0) / NS, 1), round(total, 1), resident, error
 
 
-def run_pair(client: httpx.Client, settings: Settings, pair: list[str], cycles: int) -> list[Call]:
+def run_pair(
+    client: httpx.Client,
+    settings: Settings,
+    pair: list[str],
+    cycles: int,
+    pause_s: float = 0.0,
+    engine_draft: bool = True,
+) -> list[Call]:
     """Alternate the pair's models `cycles` times from a cold start."""
     unload_all(client)
     calls = []
     for index in range(cycles * len(pair)):
         model = pair[index % len(pair)]
-        load_s, total_s, resident, error = call(client, settings, model)
-        calls.append(Call(",".join(pair), model, index, load_s, total_s, resident, error))
+        time.sleep(pause_s)
+        load_s, total_s, resident, error = call(client, settings, model, engine_draft)
+        calls.append(
+            Call(
+                ",".join(pair),
+                model,
+                index,
+                load_s,
+                total_s,
+                resident,
+                error,
+                pause_s,
+                engine_draft,
+            )
+        )
         status = f"FAILED {error}" if error else f"loaded: {resident}"
         print(f"  {model:32} load {load_s:6.1f} s  wall {total_s:6.1f} s  {status}")
     return calls
@@ -102,13 +131,22 @@ def main() -> None:
     parser.add_argument("--cycles", type=int, default=3)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--base-url", default=OLLAMA)
+    parser.add_argument("--pause", type=float, default=0.0, help="seconds before each call")
+    parser.add_argument("--ignore-draft-config", action="store_true")
     args = parser.parse_args()
     settings = load_settings(None)
     calls: list[Call] = []
     with httpx.Client(base_url=args.base_url, timeout=TIMEOUT_S) as client:
         for pair in args.pairs:
             print(pair)
-            new = run_pair(client, settings, pair.split(","), args.cycles)
+            new = run_pair(
+                client,
+                settings,
+                pair.split(","),
+                args.cycles,
+                args.pause,
+                not args.ignore_draft_config,
+            )
             with args.out.open("a") as out:
                 out.writelines(json.dumps(asdict(c)) + "\n" for c in new)
             calls += new
