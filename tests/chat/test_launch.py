@@ -121,7 +121,8 @@ def test_gacha_council_loads(tmp_path: Path) -> None:
     assert gacha.members == ["meta", "saver", "fan", "contrarian"]
     assert gacha.protocol.require_research
     seats = {slug: sessions.personas[slug].meta.model for slug in gacha.members}
-    assert len(set(seats.values())) == 4  # four model families, no echo
+    # Meta and Saver share qwen3.8-flash-next since 2026-11-30 (better on pull arithmetic)
+    assert len(set(seats.values())) == 3
     assert all(sessions.personas[slug].meta.backend.value == "ollama" for slug in gacha.members)
 
 

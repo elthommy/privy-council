@@ -234,7 +234,7 @@ Three councils cover politics and history. They, `finance` and `career` require 
 
 `purchases` helps decide on buying, upgrading or repairing IT and audio gear: Specialist (hardware, Linux and audio), Fixer (diagnose and repair first), Value (cost per year of use, timing), Pragmatist, Rigor and Contrarian. It also requires research, since prices and compatibility move fast, and keeps memory on, so facts about your gear carry over between questions.
 
-`gacha` helps decide whether a banner character or weapon in a gacha game is worth the pulls: Meta (kit, team synergies, content that needs it), Saver (pity, guarantee and currency planning, reruns), Fan (enjoyment and playstyle) and Contrarian, each on a different local model, so it makes no Claude call. It requires research, since the models know little about current banners: in local-only and Discord sessions, enable local search (`[research.local]`).
+`gacha` helps decide whether a banner character or weapon in a gacha game is worth the pulls: Meta (kit, team synergies, content that needs it), Saver (pity, guarantee and currency planning, reruns), Fan (enjoyment and playstyle) and Contrarian, on three local models (Meta and Saver share one), so it makes no Claude call. It requires research, since the models know little about current banners: in local-only and Discord sessions, enable local search (`[research.local]`).
 
 Current models (the persona files are the source of truth; `council personas list` shows the live list):
 
@@ -258,26 +258,26 @@ Current models (the persona files are the source of truth; `council personas lis
 | Sociologist | advisor | `qwen3.6:27b` | politics |
 | Contrarian | devil_advocate | `gemma4:26b` | finance, career, wellbeing, geopolitics, purchases, gacha, economics |
 | Fixer | advisor | `gemma4:26b` | purchases |
-| Skeptic | advisor | `muse-glimmer:30b` | career |
+| Skeptic | advisor | `gemma4:26b` | career |
 | Socrates | advisor | `gemma4:26b` | salon |
 | Nietzsche | advisor | `gemma4:26b` | salon |
 | Steelman | devil_advocate | `gemma4:26b` | politics |
 | Counterfactual | devil_advocate | `qwen3.8-flash-next:iq4xs` | history |
 | Pragmatist | advisor | `muse-glimmer:30b` | finance, purchases |
-| Analyst | advisor | `nemotron-3.5-super:latest` | economics |
-| Realist | advisor | `nemotron-3.5-super` | geopolitics |
-| Vitality | advisor | `nemotron-3.5-super:latest` | wellbeing |
-| Economist | advisor | `nemotron-3.5-super:latest` | geopolitics |
-| Macro | advisor | `nemotron-3.5-super:latest` | economics |
-| PolSci | advisor | `nemotron-3.5-super:latest` | politics |
+| Analyst | advisor | Claude `sonnet` | economics |
+| Realist | advisor | `nemotron-3.5-bolt:latest` | geopolitics |
+| Vitality | advisor | `nemotron-3.5-bolt:latest` | wellbeing |
+| Economist | advisor | `nemotron-3.5-bolt:latest` | geopolitics |
+| Macro | advisor | Claude `sonnet` | economics |
+| PolSci | advisor | `nemotron-3.5-bolt:latest` | politics |
 | Logistician | advisor | `qwen3.8-flash-next:iq4xs` | history |
-| Value | advisor | `nemotron-3.5-super:latest` | purchases |
+| Value | advisor | `qwen3.8-flash-next:iq4xs` | purchases |
 | Meta | advisor | `qwen3.8-flash-next:iq4xs` | gacha |
-| Saver | risk_officer | `nemotron-3.5-super:latest` | gacha |
+| Saver | risk_officer | `qwen3.8-flash-next:iq4xs` | gacha |
 | Fan | advisor | `muse-glimmer:30b` | gacha |
-| Rigor | risk_officer | `nemotron-3.5-super:latest` | finance, career, purchases |
+| Rigor | risk_officer | `nemotron-3.5-bolt:latest` | finance, career, purchases |
 
-Members of the same council run on different model families where possible, so they don't echo each other: finance and wellbeing use four (Claude, qwen, gemma, plus gpt-oss or nemotron), economics three (Claude, nemotron for Macro and Analyst, gemma), geopolitics and purchases five (Claude, qwen, gpt-oss, nemotron, gemma; purchases has gemma twice, for Fixer and Contrarian), politics four, history four, career three, and salon two among its members (all local; Chair moderates on Claude).
+Members of the same council run on different model families where possible, so they don't echo each other: finance and wellbeing use four (Claude, qwen, gemma, plus gpt-oss or nemotron), economics two (Claude for four members, gemma), geopolitics and purchases five (Claude, qwen, gpt-oss, nemotron, gemma; purchases has gemma twice, for Fixer and Contrarian), politics four, history four, career three, and salon two among its members (all local; Chair moderates on Claude).
 
 `council personas validate` reports errors with the file and field.
 

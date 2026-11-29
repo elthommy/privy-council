@@ -4,7 +4,7 @@ slug: value
 color: "#a6e22e"
 role: advisor
 backend: ollama
-model: nemotron-3.5-bolt:latest
+model: qwen3.8-flash-next:iq4xs
 temperature: 0.7
 expertise: [total cost of ownership, price per year of use, resale value, purchase timing]
 memory: true
