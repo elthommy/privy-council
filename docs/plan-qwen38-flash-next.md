@@ -1,7 +1,7 @@
 # Plan: can `qwen3.8-flash-next` take council seats?
 
-Status: planned 2026-11-29, nothing run past the first two benches. Runs later, when
-the GPU is free. Results and the run log go to `docs/STATUS.md`.
+Status: planned 2026-11-29; 1a, 1c, 1e, 1f and half of phase 2 run the same day (results in
+`docs/STATUS.md`). Results and the run log go there.
 
 ## Scope
 
