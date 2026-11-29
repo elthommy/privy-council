@@ -53,12 +53,15 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Any, list[st
     module = bench()
     calls: list[str] = []
 
-    def fake_run(model: str, think: Any, request: Any, num_ctx: int) -> dict[str, Any]:
+    def fake_run(
+        model: str, think: Any, request: Any, num_ctx: int, draft: int | None = None
+    ) -> dict[str, Any]:
         """Answer without a model; record which call was made."""
         calls.append(model)
         return {"message": {"content": f"answer from {model}"}, "wall_s": 0.1}
 
     monkeypatch.setattr(module, "_run", fake_run)
+    monkeypatch.setattr(module, "model_draft", lambda settings, model: None)
     monkeypatch.setattr(module, "load_settings", lambda root: None)
     monkeypatch.setattr(module, "model_think", lambda settings, raw: (raw, False))
     prompts = tmp_path / "prompts.jsonl"
@@ -159,3 +162,24 @@ def test_tagged_sentences_and_citation_flags_are_counted() -> None:
     counts = module._counts([flaw], "Debt is $9bn [F1]. Rates rose [F2].\nI think so.")
     assert counts["tagged"] == 2 and counts["miscited"] == 1
     assert {"tagged", "miscited", "unknown_citation"} <= set(module.COLUMNS)
+
+
+def test_run_sends_the_configured_draft_option(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A replay sends draft_num_predict like the engine, so Bolt loads as in a council."""
+    module = bench()
+    replay = sys.modules["replay_turn"]
+    sent: list[dict[str, Any]] = []
+
+    class _Response:
+        def json(self) -> dict[str, Any]:
+            return {"message": {"content": "ok"}}
+
+    def fake_post(url: str, json: dict[str, Any], timeout: float) -> _Response:
+        sent.append(json)
+        return _Response()
+
+    monkeypatch.setattr(replay.httpx, "post", fake_post)
+    module._run("bolt", False, ("sys", "user", 0.7, 100), 12288, 0)
+    module._run("qf", False, ("sys", "user", 0.7, 100), 12288)
+    assert sent[0]["options"]["draft_num_predict"] == 0
+    assert "draft_num_predict" not in sent[1]["options"]

@@ -34,7 +34,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, TextIO
 
-from replay_turn import ReplayTurn, _run, build_turn, model_think
+from replay_turn import ReplayTurn, _run, build_turn, model_draft, model_think
 
 from privy_council.config import Settings, load_settings
 from privy_council.engine import checks, context, dynamics, facts, ledger, prompts
@@ -178,7 +178,7 @@ def _bench(args: argparse.Namespace) -> None:
             for turn in turns:
                 request = (turn.system, turn.user, turn.temperature, turn.max_output)
                 for _ in range(todo(model, turn, args.runs)):
-                    r = _run(model, think, request, args.num_ctx)
+                    r = _run(model, think, request, args.num_ctx, model_draft(settings, model))
                     if "error" in r:
                         print(f"[{model}] {turn.spec}: ERROR {r['error']}", flush=True)
                         continue

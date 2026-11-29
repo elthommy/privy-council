@@ -19,7 +19,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from replay_turn import _run, model_think
+from replay_turn import _run, model_draft, model_think
 
 from privy_council.backends.base import ChatMessage
 from privy_council.backends.registry import BackendRegistry
@@ -102,7 +102,7 @@ def main() -> None:
         model, think = model_think(settings, raw)
         for n in range(1, args.runs + 1):
             request = (system, user, temperature, args.max_output)
-            response = _run(model, think, request, args.num_ctx)
+            response = _run(model, think, request, args.num_ctx, model_draft(settings, model))
             text = response.get("message", {}).get("content", "")
             print(f"\n===== {raw} run {n} ({response['wall_s']:.0f} s)\n{text}")
             print(f"----- {_counts(text, nicks, flag)}")

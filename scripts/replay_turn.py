@@ -189,8 +189,22 @@ def _request(settings: Settings, session: Path, spec: str) -> tuple[str, str, fl
     return turn.system, turn.user, turn.temperature, turn.max_output
 
 
+def model_draft(settings: Settings, model: str) -> int | None:
+    """Return the model's configured `draft_num_predict`, which the engine sends too.
+
+    Without it, Bolt's draft model runs out of VRAM at load (the 2026-11-24 bug), so a
+    bench would fail where the council doesn't.
+    """
+    config = settings.ollama.models.get(model)
+    return config.draft_num_predict if config is not None else None
+
+
 def _run(
-    model: str, think: bool | str | None, request: tuple[str, str, float, int], num_ctx: int
+    model: str,
+    think: bool | str | None,
+    request: tuple[str, str, float, int],
+    num_ctx: int,
+    draft: int | None = None,
 ) -> dict[str, Any]:
     """Send one non-streaming chat call; return Ollama's response plus wall time."""
     system, user, temperature, max_output = request
@@ -203,6 +217,8 @@ def _run(
     }
     if think is not None:
         body["think"] = think
+    if draft is not None:
+        body["options"]["draft_num_predict"] = draft
     start = time.monotonic()
     response: dict[str, Any] = httpx.post(OLLAMA, json=body, timeout=1800).json()
     response["wall_s"] = time.monotonic() - start
@@ -247,7 +263,9 @@ def main() -> None:
         model, think = model_think(settings, raw)
         for spec in args.turn:
             for n in range(1, args.runs + 1):
-                result = _run(model, think, requests[spec], args.num_ctx)
+                result = _run(
+                    model, think, requests[spec], args.num_ctx, model_draft(settings, model)
+                )
                 _report(f"{model} [{spec}]", n, result, flag)
 
 

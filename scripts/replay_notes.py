@@ -22,7 +22,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from replay_turn import _engine, _report, _run, model_think
+from replay_turn import _engine, _report, _run, model_draft, model_think
 
 from privy_council.backends.base import ChatMessage, CompletionResult
 from privy_council.config import Settings, load_settings
@@ -119,7 +119,12 @@ def main() -> None:
         for slug, (system, user, temperature) in prompts.items():
             request = (system, user, temperature, NOTES_MAX_OUTPUT)
             for n in range(1, args.runs + 1):
-                _report(f"{model} [{slug}]", n, _run(model, think, request, args.num_ctx), flag)
+                _report(
+                    f"{model} [{slug}]",
+                    n,
+                    _run(model, think, request, args.num_ctx, model_draft(settings, model)),
+                    flag,
+                )
 
 
 if __name__ == "__main__":
