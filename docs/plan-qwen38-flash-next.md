@@ -1,7 +1,7 @@
 # Plan: can `qwen3.8-flash-next` take council seats?
 
-Status: planned 2026-11-29; 1a, 1c, 1e, 1f and half of phase 2 run the same day (results in
-`docs/STATUS.md`). Results and the run log go there.
+Status: planned 2026-11-29; phases 0-3 done 2026-11-29/30 (results in `docs/STATUS.md`).
+Phase 4 live checks remain: see "Next session" at the end.
 
 ## Scope
 
@@ -118,3 +118,33 @@ Present a seat-by-seat table (incumbent, QF, gates, recommendation) to the user.
 After approval: persona `model:` lines, the `config.toml` entry, CHANGELOG. qwen3.6
 stays installed for the Discord Chair whatever happens. If QF takes no seat,
 `ollama rm qwen3.8-flash-next:iq4xs` frees 93.7 GB.
+
+## Seats after phases 1-3 (2026-11-30)
+
+- **On qwen3.8-flash-next**: Strategist, Meta, Stoic, Coach, Counterfactual, Logistician,
+  Value, Fan, Sociologist, Plato, Epicurus; Analyst's local-only seat.
+- **Stayed**: Optimist (qwen3.6:27b); Vitality, Rigor, PolSci, Realist, Economist (Bolt);
+  Fixer, Skeptic, Steelman, Socrates, Nietzsche, Contrarian (gemma4); Pragmatist (muse);
+  Macro and Analyst (Sonnet, failed step 1f).
+- **Moved back**: Saver to gemma4 (it was on qwen3.8-flash-next beside Meta, and both
+  made the same pull-arithmetic error in a live gacha check).
+- Ollama 0.40.19 passes the load gate for every seat model, including loads right after
+  qwen3.8-flash-next.
+
+## Next session: phase 4 live checks
+
+Same method as before: one session per council, 2 rounds, a made-up question, memory off,
+scratch root (`scripts/live_session.py setup ROOT --council C --max-rounds 2 --memory off`),
+answers read by hand, then the ledger copied to `data/usage.jsonl`. Each step stops at a
+round boundary. Order by value:
+
+| Step | Council and seats checked | What to read | GPU | Claude calls |
+|---|---|---|---|---|
+| 4a | gacha: Meta + Fan on QF, Saver + Contrarian on gemma4 | the Meta/Saver echo is gone; Fan in role; no shared error between the two QF seats or the two gemma seats | ~20 min | ~7 |
+| 4b | geopolitics: Strategist on QF beside Economist and Realist on Bolt | QF/Bolt swaps live, Strategist's slips (it misread a fact in history) | ~25 min | ~12 |
+| 4c | politics: Sociologist on QF | in role, sourced, corrections clean | ~15 min | ~10 |
+| 4d | salon: Plato + Epicurus on QF | distinct voices, no echo between the two QF seats | ~10-15 min | ~4 |
+| 4e | wellbeing, Stoic only: replay Stoic on 3 turns (`flaw_bench.py --original`), or move it back to qwen3.6:27b | Stoic and Coach (both QF) said near-identical things on 2026-11-29 | ~10 min | 0 |
+
+Total about 85 min of GPU and 35 Claude calls; it can be split over several slots.
+Then phase 6: a seat-by-seat summary for the user, and any move back decided there.

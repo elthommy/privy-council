@@ -2,22 +2,30 @@
 
 A new Ollama version can stop a seated model from loading: 0.40.17 broke
 `nemotron-3.5-bolt` on 2026-11-24 and silenced its members for a whole session.
-`scripts/load_gate.py` shows it beforehand. No Claude calls, about 30 min of GPU. It
+`scripts/load_gate.py` shows it beforehand. No Claude calls, 20-45 min of GPU. It
 unloads every model as it goes: don't run it during a session.
 
-1. **Before** the upgrade, get a reference (Ollama 0.40.16 was the last version used):
+1. **Before** the upgrade, get a reference (Ollama 0.40.19 was the last version used,
+   gated on 2026-11-30):
 
    ```bash
+   # qwen3.8-flash-next holds the most seats, so the others load after it
    uv run python -u scripts/load_gate.py \
      --prompts-from data/bench/runs/m18-vouch.jsonl \
      --out data/bench/runs/load-gate-upgrade.jsonl --runs 3 \
-     --models nemotron-3.5-bolt:latest+nodraft qwen3.6:27b muse-glimmer:30b nemotron-3.5-super:latest
-   # gemma4 is the model loaded first above, so it needs its own run
+     --primer qwen3.8-flash-next:iq4xs \
+     --models nemotron-3.5-bolt:latest+nodraft gemma4:26b qwen3.6:27b qwen3.6:latest \
+              nemotron-3.5-super:latest muse-glimmer:30b
+   # then qwen3.8-flash-next itself, loaded after gemma4 (the default primer)
    uv run python -u scripts/load_gate.py \
      --prompts-from data/bench/runs/m18-vouch.jsonl \
      --out data/bench/runs/load-gate-upgrade.jsonl --runs 3 \
-     --primer qwen3.6:27b --models gemma4:26b
+     --models qwen3.8-flash-next:iq4xs
    ```
+
+   About 45 min with `--runs 3` (muse takes ~5 min a turn); `--runs 2` takes ~20 min.
+   `qwen3.6:latest` is the Discord local Chair and Super the local-only Chair: neither
+   holds a persona seat, but both must still load.
 
 2. **Upgrade** (on Arch, first comment out `IgnorePkg = ollama ollama-cuda` in
    `/etc/pacman.conf`), then `sudo systemctl restart ollama`.
