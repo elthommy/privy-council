@@ -4,7 +4,7 @@ slug: saver
 color: "#f0c674"
 role: risk_officer
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: gemma4:26b
 temperature: 0.6
 expertise: [pity and guarantee rules, premium currency planning, banner schedules, reruns]
 memory: true

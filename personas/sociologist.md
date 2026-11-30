@@ -4,7 +4,7 @@ slug: sociologist
 color: "#bb9af7"
 role: advisor
 backend: ollama
-model: qwen3.6:27b
+model: qwen3.8-flash-next:iq4xs
 temperature: 0.7
 expertise: [social structure, class and territory, discrimination, social movements]
 memory: false

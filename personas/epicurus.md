@@ -4,7 +4,7 @@ slug: epicurus
 color: "#50fa7b"
 role: advisor
 backend: ollama
-model: qwen3.6:27b
+model: qwen3.8-flash-next:iq4xs
 temperature: 0.8
 expertise: [pleasure and tranquility, friendship, freedom from fear, simple living]
 memory: false

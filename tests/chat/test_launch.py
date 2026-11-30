@@ -121,8 +121,10 @@ def test_gacha_council_loads(tmp_path: Path) -> None:
     assert gacha.members == ["meta", "saver", "fan", "contrarian"]
     assert gacha.protocol.require_research
     seats = {slug: sessions.personas[slug].meta.model for slug in gacha.members}
-    # Meta and Saver share qwen3.8-flash-next since 2026-11-30 (better on pull arithmetic)
-    assert len(set(seats.values())) == 3
+    # Meta and Fan on qwen3.8-flash-next, Saver and Contrarian on gemma4 (2026-11-30):
+    # Meta and Saver on one model made the same pull-arithmetic error in a live check
+    assert len(set(seats.values())) == 2
+    assert seats["meta"] != seats["saver"]
     assert all(sessions.personas[slug].meta.backend.value == "ollama" for slug in gacha.members)
 
 
