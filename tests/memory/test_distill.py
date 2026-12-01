@@ -248,7 +248,7 @@ async def test_consolidate_rewrites_or_keeps(tmp_path: Path, personas: dict[str,
     rigor = personas["rigor"]
     rec = Recorder(
         result("- [4, 5] merged"),  # notes of different dates
-        result("- [5] merged"),
+        result("- [1] merged"),
         result("- " + "y" * 500),  # cites no note
         result("- fine", truncated=True),  # the retry, cut off
     )
@@ -269,13 +269,13 @@ async def test_consolidate_rewrites_or_keeps(tmp_path: Path, personas: dict[str,
     first = rec.calls[0][2].user
     assert "at most 3 notes of at most 30 words each" in first
     assert "from the finance council" in first
-    assert "\n5. 2026-10-05: note 5 " in first and "(finance)" not in first
+    assert "newest first:\n1. 2026-10-05: note 5 " in first and "(finance)" not in first
 
 
 async def test_consolidate_retries_once_lower_with_the_reason(
     tmp_path: Path, personas: dict[str, Persona]
 ) -> None:
-    rec = Recorder(result("- " + "y" * 500), result("- [1] short"))
+    rec = Recorder(result("- " + "y" * 500), result("- [5] short"))
     w = writer(tmp_path, rec, private_cap_bytes=200)
     w.store.append_private("rigor", finance_notes(5))
     assert await w.consolidate(personas["rigor"], "finance") is MergeOutcome.MERGED
@@ -288,7 +288,7 @@ async def test_consolidate_retries_once_lower_with_the_reason(
 async def test_merges_over_the_cap_keep_the_newest_notes_of_the_smaller(
     tmp_path: Path, personas: dict[str, Persona]
 ) -> None:
-    long_reply = "\n".join(f"- [{i}] merged {i} " + "y" * 40 for i in range(1, 6))
+    long_reply = "\n".join(f"- [{6 - i}] merged {i} " + "y" * 40 for i in range(1, 6))
     shorter = "\n".join(long_reply.splitlines()[:4])  # 4 notes, still over 200 bytes
     rec = Recorder(result(long_reply), result(shorter))
     w = writer(tmp_path, rec, private_cap_bytes=200)
@@ -309,7 +309,7 @@ def test_keep_newest() -> None:
 
 async def test_cap_and_merge_are_per_council(tmp_path: Path, personas: dict[str, Persona]) -> None:
     rigor = personas["rigor"]
-    rec = Recorder(result("- [5] merged"))
+    rec = Recorder(result("- [1] merged"))
     w = writer(tmp_path, rec, private_cap_bytes=200)
     career = ["- 2026-10-01 (career): career note " + "z" * 50 for _ in range(2)]
     w.store.append_private("rigor", [career[0], "- my own line", *finance_notes(2), career[1]])

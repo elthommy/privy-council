@@ -544,7 +544,9 @@ class MemoryWriter:
         would otherwise fail every merge again and grow each session (2026-11-16).
         """
         notes = self.council_notes(persona, council)
-        sources = notes.splitlines()
+        # Newest first: a model that keeps the first notes it reads then keeps the newest
+        # (qwen3.8-flash-next kept the oldest 12 of 21 when listed in file order).
+        sources = sorted(notes.splitlines(), key=_date_of, reverse=True)
         listing = numbered_notes(sources)
 
         def task(target: int) -> str:

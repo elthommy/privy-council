@@ -48,9 +48,9 @@ def memory_responder(**overrides: Reply) -> Responder:
         if purpose == "shared_memory":
             return {"facts": FACTS}
         if purpose == "consolidate":
-            # A private merge cites its notes ("[2]": the session's new one, 2026-10-17).
+            # A private merge cites its notes ("[1]": the newest, the session's own).
             private = "private notes" in req.messages[-1].content
-            return "- [2] merged" if private else "- 2026-10-17 (finance): merged"
+            return "- [1] merged" if private else "- 2026-10-17 (finance): merged"
         if purpose == "notes_check":
             return {"changes": []}
         return base(req)
@@ -213,7 +213,7 @@ async def test_private_notes_are_merged_past_the_cap(
     store.append_private("rigor", ["- 2026-01-01 (finance): " + "old " * 30])
     await closed_session(h)
     new_note = store.private_path("rigor").with_name("notes.md.bak").read_text().splitlines()[1]
-    # The merge cites note 2, the session's own, and takes its date (not the old note's).
+    # The merge cites note 1, the session's own, and takes its date (not the old note's).
     assert store.read_private("rigor") == new_note[:12] + " (finance): merged\n"
     assert not new_note.startswith("- 2026-01-01")
     assert any(

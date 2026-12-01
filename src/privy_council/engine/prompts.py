@@ -1286,7 +1286,7 @@ Start each line with "- [N] ", N being the number of the note it comes from, or 
 "- [N, M] " for notes merged (same date only); the date is added for you. Keep each \
 note in the language it is written in. Output only the bullet lines.
 
-The notes:
+The notes, newest first:
 {notes}
 
 Now write the merged notes: at most {count}, each under {words} words, each starting \
