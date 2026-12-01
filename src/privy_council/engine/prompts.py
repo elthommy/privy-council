@@ -1276,18 +1276,21 @@ TITLE_USER_ANSWERS = "The user's messages this session, with the questions put t
 CONSOLIDATE_TASK = """\
 Your private notes from the {council} council have outgrown their size limit. Rewrite \
 them as **at most {count} notes of at most {words} words each**:
-- merge notes that say the same thing;
-- drop points that are stale or superseded by a newer note: with too many points to keep, \
-keep the newest and the user's own decisions;
+- merge notes that say the same thing, but **only notes with the same date**: never \
+merge notes from different dates;
+- when a newer note repeats or supersedes an older one, keep the newer and drop the \
+older; with too many points to keep, keep the newest and the user's own decisions;
 - keep the user's decisions and preferences, and lessons that still apply;
 - one point per note: a note over {words} words is too long, split it or cut it.
-Start each line with "- YYYY-MM-DD ({council}): " (merged notes take the newest date), \
-and keep each note in the language it is written in. Output only the bullet lines.
+Start each line with "- [N] ", N being the number of the note it comes from, or \
+"- [N, M] " for notes merged (same date only); the date is added for you. Keep each \
+note in the language it is written in. Output only the bullet lines.
 
 The notes:
 {notes}
 
-Now write the merged notes: at most {count}, each under {words} words."""
+Now write the merged notes: at most {count}, each under {words} words, each starting \
+with its note numbers."""
 
 MERGE_RETRY = """
 
@@ -1296,7 +1299,9 @@ most {words} words each."""
 MERGE_EMPTY = "it had no bullet lines"
 MERGE_OVER_CAP = "it was {size} bytes, over the {cap}-byte limit"
 MERGE_TRUNCATED = "it was cut off by the output cap"
-MERGE_LOST_TAG = 'a line did not start with "- YYYY-MM-DD ({council}): "'
+MERGE_NO_SOURCE = 'a line did not start with "- [N] ", the number of its note'
+MERGE_UNKNOWN_SOURCE = "a line cited note {n}, and there is no such note"
+MERGE_MIXED_DATES = "a line merged notes {numbers}, which have different dates"
 
 CONSOLIDATE_SHARED_TASK = """\
 The shared file of facts about the user has outgrown its size limit. Rewrite it as at \

@@ -25,7 +25,6 @@ from privy_council.backends.base import CompletionResult
 from privy_council.config import MemoryConfig
 from privy_council.engine import context, prompts
 from privy_council.memory.store import (
-    TAGGED_BULLET,
     MemoryStore,
     bullet,
     bullet_lines,
@@ -74,6 +73,9 @@ _QUOTES = str.maketrans(
 _EDGE_PUNCT = " \t\n\"'.,;:!?…()[]"
 # Words that carry meaning: 4+ letters, or anything with a digit (a changed figure counts).
 _WORD = re.compile(r"\w*\d\w*|\w{4,}")
+# A merge reply line's source numbers: "[3] ..." or "[3, 7] ...".
+_SOURCE_REF = re.compile(r"\[\s*(\d+(?:\s*,\s*\d+)*)\s*\]\s*")
+_TAG_PREFIX = re.compile(r"[-*] \d{4}-\d{2}-\d{2} \([^)]*\):")
 
 logger = logging.getLogger(__name__)
 
@@ -260,22 +262,69 @@ def merge_counts(target: int) -> dict[str, int]:
     return {"count": max(target // MERGE_NOTE_BYTES, 3), "words": MERGE_NOTE_WORDS}
 
 
-def parse_consolidated(
-    text: str, cap_bytes: int, council: str | None = None
-) -> tuple[str | None, str]:
-    """Return (the consolidated bullets, "") or (None, why the reply is unusable).
-
-    With `council`, every line must keep that council's tag, so a merge can't
-    move a note into another council's scope.
-    """
+def parse_consolidated(text: str, cap_bytes: int) -> tuple[str | None, str]:
+    """Return (the consolidated bullets, "") or (None, why the reply is unusable)."""
     merged = _bullets(text)
     if not merged:
         return None, prompts.MERGE_EMPTY
-    if council is not None and any(_council_of(line) != council for line in merged.splitlines()):
-        return None, prompts.MERGE_LOST_TAG.format(council=council)
+    return _within_cap(merged, cap_bytes)
+
+
+def parse_sourced(
+    text: str, sources: Sequence[str], council: str, cap_bytes: int
+) -> tuple[str | None, str]:
+    """Return a private merge with its dates set from the notes it cites, or why not.
+
+    Each reply line starts with "[N]" or "[N, M]", the numbers of `sources` it comes
+    from. Only notes of one date may merge, so a lesson never looks newer than it is
+    (a merge once folded two earlier sessions' lessons into a line dated with the
+    latest). The code, not the model, writes the date and council. Lines come out oldest first, the
+    order notes are appended in.
+    """
+    lines = bullet_lines(text)
+    if not lines:
+        return None, prompts.MERGE_EMPTY
+    dated: list[tuple[str, str]] = []
+    for line in lines:
+        day, why = _cited_day(line, sources)
+        if day is None:
+            return None, why
+        note = _SOURCE_REF.sub("", line, count=1)
+        dated.append((day, bullet(date.fromisoformat(day), council, note)))
+    merged = "\n".join(b for _, b in sorted(dated, key=lambda pair: pair[0]))
+    return _within_cap(merged, cap_bytes)
+
+
+def _cited_day(line: str, sources: Sequence[str]) -> tuple[str | None, str]:
+    """Return the one date of the notes a reply line cites, or (None, why not)."""
+    ref = _SOURCE_REF.match(line)
+    if ref is None or not line[ref.end() :].strip():
+        return None, prompts.MERGE_NO_SOURCE
+    numbers = sorted({int(n) for n in re.findall(r"\d+", ref.group(1))})
+    for n in numbers:
+        if not 1 <= n <= len(sources) or not _date_of(sources[n - 1]):
+            return None, prompts.MERGE_UNKNOWN_SOURCE.format(n=n)
+    days = {_date_of(sources[n - 1]) for n in numbers}
+    if len(days) > 1:
+        return None, prompts.MERGE_MIXED_DATES.format(numbers=", ".join(map(str, numbers)))
+    return days.pop(), ""
+
+
+def _within_cap(merged: str, cap_bytes: int) -> tuple[str | None, str]:
+    """Return (merged, "") if it fits in `cap_bytes`, else (None, why)."""
     if size_bytes(merged) > cap_bytes:
         return None, prompts.MERGE_OVER_CAP.format(size=size_bytes(merged), cap=cap_bytes)
     return merged, ""
+
+
+def numbered_notes(sources: Sequence[str]) -> str:
+    """Render notes for a merge prompt: "N. YYYY-MM-DD: text", without the council tag."""
+    rows = []
+    for n, line in enumerate(sources, 1):
+        tag = _TAG_PREFIX.match(line)
+        day = _date_of(line)
+        rows.append(f"{n}. {day}: {line[tag.end() :].strip()}" if tag else f"{n}. {line}")
+    return "\n".join(rows)
 
 
 def _bullets(text: str) -> str:
@@ -306,12 +355,6 @@ def _date_of(line: str) -> str:
     """Return a bullet's YYYY-MM-DD date, or "" if it has none (sorts as the oldest)."""
     found = re.match(r"- (\d{4}-\d{2}-\d{2})", line)
     return found.group(1) if found else ""
-
-
-def _council_of(line: str) -> str | None:
-    """Return the council tag of a bullet line, or None if it has none."""
-    tag = TAGGED_BULLET.match(line)
-    return tag.group(1) if tag is not None else None
 
 
 def parse_selection(arg: str, count: int) -> list[int] | None:
@@ -348,6 +391,10 @@ def _apply_changes(
         revised[slug][i] = note
         fixed += 1
     return revised, fixed
+
+
+# A merge reply's checker: (text, cap in bytes) -> (the merge, "") or (None, why not).
+Parse = Callable[[str, int], tuple[str | None, str]]
 
 
 class Complete(Protocol):
@@ -497,14 +544,20 @@ class MemoryWriter:
         would otherwise fail every merge again and grow each session (2026-11-16).
         """
         notes = self.council_notes(persona, council)
+        sources = notes.splitlines()
+        listing = numbered_notes(sources)
 
         def task(target: int) -> str:
             """Return the merge task aiming at about `target` characters."""
             counts = merge_counts(target)
-            return prompts.CONSOLIDATE_TASK.format(council=council, notes=notes, **counts)
+            return prompts.CONSOLIDATE_TASK.format(council=council, notes=listing, **counts)
+
+        def parse(text: str, cap_bytes: int) -> tuple[str | None, str]:
+            """Check a reply against the numbered notes."""
+            return parse_sourced(text, sources, council, cap_bytes)
 
         cap = self.cfg.private_cap_bytes
-        merged, over_cap = await self._merge(persona, persona.body, task, cap, council)
+        merged, over_cap = await self._merge(persona, persona.body, task, cap, parse)
         outcome = MergeOutcome.MERGED
         if merged is None:
             merged = keep_newest(over_cap or notes, consolidation_target(cap))
@@ -555,7 +608,7 @@ class MemoryWriter:
 
         # Never trimmed: the user approves a shared rewrite, and facts about them stay whole.
         merged, _ = await self._merge(
-            moderator, prompts.SHARED_SYSTEM, task, self.cfg.shared_cap_bytes
+            moderator, prompts.SHARED_SYSTEM, task, self.cfg.shared_cap_bytes, parse_consolidated
         )
         return merged
 
@@ -565,7 +618,7 @@ class MemoryWriter:
         system: str,
         task: Callable[[int], str],
         cap: int,
-        council: str | None = None,
+        parse: Parse,
     ) -> tuple[str | None, str | None]:
         """Run a consolidation call, retrying once lower if the reply is unusable.
 
@@ -573,14 +626,14 @@ class MemoryWriter:
         over the cap, if any).
         """
         first = consolidation_target(cap)
-        merged, why, over = await self._merge_once(persona, system, task(first), cap, council)
+        merged, why, over = await self._merge_once(persona, system, task(first), cap, parse)
         if merged is not None:
             return merged, None
         logger.warning("memory merge for %s unusable, retrying: %s", persona.slug, why)
         retry = consolidation_target(cap, CONSOLIDATE_RETRY_TARGET)
         counts = merge_counts(retry)
         again = task(retry) + prompts.MERGE_RETRY.format(reason=why, **counts)
-        merged, why, over_again = await self._merge_once(persona, system, again, cap, council)
+        merged, why, over_again = await self._merge_once(persona, system, again, cap, parse)
         if merged is not None:
             return merged, None
         logger.warning("memory merge for %s unusable twice: %s", persona.slug, why)
@@ -588,7 +641,7 @@ class MemoryWriter:
         return None, min(candidates, key=size_bytes) if candidates else None
 
     async def _merge_once(
-        self, persona: Persona, system: str, task: str, cap: int, council: str | None
+        self, persona: Persona, system: str, task: str, cap: int, parse: Parse
     ) -> tuple[str | None, str, str | None]:
         """Run one consolidation call.
 
@@ -601,8 +654,8 @@ class MemoryWriter:
         result = await self.complete(persona, prompt, "consolidate", max_output=max(cap, 500))
         if result.truncated:
             return None, prompts.MERGE_TRUNCATED, None
-        merged, why = parse_consolidated(result.text, cap, council)
+        merged, why = parse(result.text, cap)
         if merged is not None:
             return merged, "", None
-        well_formed, _ = parse_consolidated(result.text, sys.maxsize, council)
+        well_formed, _ = parse(result.text, sys.maxsize)
         return None, why, well_formed

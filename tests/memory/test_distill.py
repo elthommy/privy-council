@@ -20,11 +20,13 @@ from privy_council.memory.distill import (
     _apply_changes,
     fresh_notes,
     keep_newest,
+    numbered_notes,
     parse_check,
     parse_consolidated,
     parse_notes,
     parse_selection,
     parse_shared,
+    parse_sourced,
     quoted_facts,
 )
 from privy_council.memory.store import MemoryStore
@@ -95,12 +97,44 @@ def test_parse_consolidated() -> None:
     assert over == (None, "it was 202 bytes, over the 100-byte limit")
 
 
-def test_parse_consolidated_keeps_the_council_tag() -> None:
-    ok = "- 2026-10-17 (finance): a\n- 2026-10-18 (finance): b"
-    assert parse_consolidated(ok, 100, "finance") == (ok, "")
-    for bad in ("- 2026-10-17 (finance): a\n- b", "- 2026-10-17 (career): a"):
-        merged, why = parse_consolidated(bad, 100, "finance")
-        assert merged is None and "(finance)" in why
+SOURCES = [
+    "- 2026-03-02 (finance): lesson A",
+    "- 2026-03-05 (finance): lesson B",
+    "- 2026-03-05 (finance): lesson C",
+]
+
+
+def test_parse_sourced_dates_each_line_from_its_notes() -> None:
+    reply = "Here:\n- [2, 3] lessons B and C\n- [1] 2026-03-02: lesson A"
+    merged, why = parse_sourced(reply, SOURCES, "finance", 1000)
+    assert why == ""
+    assert merged == ("- 2026-03-02 (finance): lesson A\n- 2026-03-05 (finance): lessons B and C")
+
+
+@pytest.mark.parametrize(
+    ("reply", "why"),
+    [
+        ("- [1, 2] A and B", "a line merged notes 1, 2, which have different dates"),
+        ("- 2026-03-09 (finance): A", 'a line did not start with "- [N] "'),
+        ("- [3]", 'a line did not start with "- [N] "'),
+        ("- [4] D", "a line cited note 4, and there is no such note"),
+        ("- [0] D", "a line cited note 0, and there is no such note"),
+        ("no bullets", "it had no bullet lines"),
+    ],
+)
+def test_parse_sourced_rejects(reply: str, why: str) -> None:
+    merged, reason = parse_sourced(reply, SOURCES, "finance", 1000)
+    assert merged is None and reason.startswith(why)
+
+
+def test_parse_sourced_checks_the_cap() -> None:
+    assert parse_sourced("- [1] " + "x" * 200, SOURCES, "finance", 100)[0] is None
+
+
+def test_numbered_notes() -> None:
+    assert numbered_notes([*SOURCES[:2], "- hand-written"]) == (
+        "1. 2026-03-02: lesson A\n2. 2026-03-05: lesson B\n3. - hand-written"
+    )
 
 
 def test_parse_selection() -> None:
@@ -213,51 +247,57 @@ def finance_notes(count: int) -> list[str]:
 async def test_consolidate_rewrites_or_keeps(tmp_path: Path, personas: dict[str, Persona]) -> None:
     rigor = personas["rigor"]
     rec = Recorder(
-        result("- 2026-10-17 (finance): merged"),
-        result("- " + "y" * 500),  # still over the cap
+        result("- [4, 5] merged"),  # notes of different dates
+        result("- [5] merged"),
+        result("- " + "y" * 500),  # cites no note
         result("- fine", truncated=True),  # the retry, cut off
     )
     w = writer(tmp_path, rec, private_cap_bytes=200)
     w.store.append_private("rigor", finance_notes(5))
     assert w.private_over_cap(rigor, "finance")
     assert await w.consolidate(rigor, "finance") is MergeOutcome.MERGED
-    assert w.store.read_private("rigor") == "- 2026-10-17 (finance): merged\n"
+    assert w.store.read_private("rigor") == "- 2026-10-05 (finance): merged\n"
+    assert "different dates" in rec.calls[1][2].user
     w.store.append_private("rigor", finance_notes(5))
     # No usable merge, nor a well-formed one over the cap: the newest notes are kept.
     assert await w.consolidate(rigor, "finance") is MergeOutcome.CUT
     assert w.store.read_private("rigor").splitlines() == [
-        "- 2026-10-17 (finance): merged",
+        "- 2026-10-05 (finance): merged",
         finance_notes(5)[-1],
     ]
-    assert [c[1] for c in rec.calls] == ["consolidate"] * 3
-    assert "at most 3 notes of at most 30 words each" in rec.calls[0][2].user
-    assert "from the finance council" in rec.calls[0][2].user
+    assert [c[1] for c in rec.calls] == ["consolidate"] * 4
+    first = rec.calls[0][2].user
+    assert "at most 3 notes of at most 30 words each" in first
+    assert "from the finance council" in first
+    assert "\n5. 2026-10-05: note 5 " in first and "(finance)" not in first
 
 
 async def test_consolidate_retries_once_lower_with_the_reason(
     tmp_path: Path, personas: dict[str, Persona]
 ) -> None:
-    rec = Recorder(result("- " + "y" * 500), result("- 2026-10-17 (finance): short"))
+    rec = Recorder(result("- " + "y" * 500), result("- [1] short"))
     w = writer(tmp_path, rec, private_cap_bytes=200)
     w.store.append_private("rigor", finance_notes(5))
     assert await w.consolidate(personas["rigor"], "finance") is MergeOutcome.MERGED
     retry = rec.calls[1][2].user
     assert "unusable: a line did not start with" in retry
     assert retry.endswith("at most 3 notes of at most 30 words each.")
-    assert w.store.read_private("rigor") == "- 2026-10-17 (finance): short\n"
+    assert w.store.read_private("rigor") == "- 2026-10-01 (finance): short\n"
 
 
 async def test_merges_over_the_cap_keep_the_newest_notes_of_the_smaller(
     tmp_path: Path, personas: dict[str, Persona]
 ) -> None:
-    long_reply = "\n".join(f"- 2026-10-1{i} (finance): merged {i} " + "y" * 40 for i in range(6))
+    long_reply = "\n".join(f"- [{i}] merged {i} " + "y" * 40 for i in range(1, 6))
     shorter = "\n".join(long_reply.splitlines()[:4])  # 4 notes, still over 200 bytes
     rec = Recorder(result(long_reply), result(shorter))
     w = writer(tmp_path, rec, private_cap_bytes=200)
     w.store.append_private("rigor", finance_notes(5))
     assert await w.consolidate(personas["rigor"], "finance") is MergeOutcome.TRIMMED
-    kept = w.store.read_private("rigor")
-    assert kept.splitlines() == shorter.splitlines()[3:]  # the newest that fit in 140 bytes
+    # The newest of the shorter reply that fits in 140 bytes, dated from its note.
+    assert w.store.read_private("rigor").splitlines() == [
+        "- 2026-10-04 (finance): merged 4 " + "y" * 40
+    ]
     assert "unusable: it was" in rec.calls[1][2].user
 
 
@@ -269,7 +309,7 @@ def test_keep_newest() -> None:
 
 async def test_cap_and_merge_are_per_council(tmp_path: Path, personas: dict[str, Persona]) -> None:
     rigor = personas["rigor"]
-    rec = Recorder(result("- 2026-10-17 (finance): merged"))
+    rec = Recorder(result("- [5] merged"))
     w = writer(tmp_path, rec, private_cap_bytes=200)
     career = ["- 2026-10-01 (career): career note " + "z" * 50 for _ in range(2)]
     w.store.append_private("rigor", [career[0], "- my own line", *finance_notes(2), career[1]])
@@ -284,7 +324,7 @@ async def test_cap_and_merge_are_per_council(tmp_path: Path, personas: dict[str,
         career[0],
         "- my own line",
         career[1],
-        "- 2026-10-17 (finance): merged",
+        "- 2026-10-03 (finance): merged",
     ]
 
 

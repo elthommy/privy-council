@@ -2,8 +2,9 @@
 
 All notable changes, by milestone. Dates are when each milestone was built.
 
-## Unreleased (2026-10-25 – 2026-11-30)
+## Unreleased (2026-10-25 – 2026-12-01)
 
+- **Merging a persona's notes keeps their dates**: when a persona's notes pass their size cap, the merge now merges only notes from the same day, and each merged note keeps the date of the notes it came from. Before, notes from several sessions could merge into one note dated with the latest session, so older lessons looked new. The model names the notes each line comes from, and the code writes the date; a reply that merges different days is retried. `scripts/merge_bench.py` can now run the merge on Claude models too (`--models sonnet`, `--show`).
 - **Fan, Sociologist, Plato and Epicurus move to qwen3.8-flash-next; Saver moves to gemma4**: in replayed turns qwen3.8-flash-next matched muse-glimmer (Fan) and qwen3.6:27b (the other three) and answered 3-9 times faster. With Meta and Saver on the same model, a live gacha session had both make the same pull-arithmetic error, so Saver moves off it; gacha now runs Meta and Fan on one model, Saver and Contrarian on the other. Pragmatist, PolSci, Steelman, Socrates and Nietzsche stay where they were.
 - **Saver (gacha) and Value (purchases) move from nemotron-3.5-bolt to qwen3.8-flash-next**: in replayed turns Bolt got the core arithmetic wrong (a worst case of 80 pulls instead of 120, a DDR5 board for a socket that has none), qwen3.8-flash-next didn't, at ~54 s an answer instead of ~23. Vitality and Rigor stay on Bolt. The README's model table now matches the persona files.
 - **Six local seats move to qwen3.8-flash-next** (`qwen3.8-flash-next:iq4xs`, a 125B MoE imported from unsloth's GGUF): Strategist, Meta, Stoic and Coach (from qwen3.6:27b), Counterfactual (from gemma4) and Logistician (from nemotron Super). In replayed turns it made fewer slips and answered faster than qwen3.6:27b, and tied or beat the others. Analyst's local-only seat moves there too. `scripts/swap_bench.py` measures what switching between two local models costs.
