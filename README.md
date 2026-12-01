@@ -223,7 +223,7 @@ moderator_brief: ""          # this domain's context for Chair: what to ask you,
 
 Chair is one persona for every council; a council adds its own context through `research_focus` and `moderator_brief` (see `councils/gacha.yaml`).
 
-Example councils: `finance` (your own savings, investments and money decisions), `career`, `wellbeing` (habits and personal development: Stoic, Coach, Kindness, Vitality and Contrarian, with `memory: read_only` so these sessions save nothing about you), and `salon` (light entertainment: Socrates, Plato, Nietzsche and Epicurus debate a big question in character, all on Ollama; `memory: off`, and it always runs its 5 rounds since there's no decision to settle early).
+Example councils: `finance` (your own savings, investments and money decisions), `career`, `wellbeing` (habits and personal development: Stoic, Coach, Kindness, Vitality and Contrarian, with `memory: read_only` so these sessions save nothing about you), and `salon` (light entertainment: Socrates, Plato, Nietzsche and Epicurus debate a big question in character, all on Ollama; `memory: off`, and it always runs its 5 rounds since there's no decision to settle early). `speculative` takes questions that can't be settled now: AI takeover scenarios, are we in a simulation. Forecaster, Physicist, AI-Risk, Plato and Contrarian debate it with `memory: off`; the Chair first sorts scenario questions from metaphysical ones.
 
 Three councils cover politics and history. They, `finance` and `career` require web research (`require_research: true`): Chair searches the web as soon as the question is in, before framing the debate, so every member starts from the same fresh facts. `--no-research` is refused, and if that first search fails, the session pauses until `/step` retries it.
 - `geopolitics`: wars, international relations and forecasts. Forecaster, Realist, Strategist, Economist, Insider and Contrarian.
@@ -244,7 +244,9 @@ Current models (the persona files are the source of truth; `council personas lis
 | Compounder | advisor | Claude `sonnet` | finance |
 | Counsel | advisor | Claude `sonnet` | career |
 | Kindness | advisor | Claude `sonnet` | wellbeing |
-| Forecaster | advisor | Claude `sonnet` | geopolitics, economics |
+| Forecaster | advisor | Claude `sonnet` | geopolitics, economics, speculative |
+| Physicist | advisor | Claude `sonnet` | speculative |
+| AI-Risk | advisor | Claude `sonnet` | speculative |
 | Insider | advisor | Claude `sonnet` | geopolitics, economics |
 | Empiricist | advisor | Claude `sonnet` | politics |
 | Historian | advisor | Claude `sonnet` | politics, history |
@@ -252,11 +254,11 @@ Current models (the persona files are the source of truth; `council personas lis
 | Optimist | advisor | `qwen3.8-flash-next:iq4xs` | career |
 | Stoic | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
 | Coach | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
-| Plato | advisor | `qwen3.8-flash-next:iq4xs` | salon |
+| Plato | advisor | `qwen3.8-flash-next:iq4xs` | salon, speculative |
 | Epicurus | advisor | `qwen3.8-flash-next:iq4xs` | salon |
 | Strategist | advisor | `qwen3.8-flash-next:iq4xs` | geopolitics, history |
 | Sociologist | advisor | `qwen3.8-flash-next:iq4xs` | politics |
-| Contrarian | devil_advocate | `gemma4:26b` | finance, career, wellbeing, geopolitics, purchases, gacha, economics |
+| Contrarian | devil_advocate | `gemma4:26b` | finance, career, wellbeing, geopolitics, purchases, gacha, economics, speculative |
 | Fixer | advisor | `gemma4:26b` | purchases |
 | Skeptic | advisor | `gemma4:26b` | career |
 | Socrates | advisor | `gemma4:26b` | salon |

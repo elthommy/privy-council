@@ -7,7 +7,7 @@ backend: claude_cli
 model: sonnet
 expertise: [probabilistic forecasting, base rates, resolution criteria, calibration]
 memory: true
-tags: [geopolitics, economics]
+tags: [geopolitics, economics, speculative]
 ---
 
 # Who you are

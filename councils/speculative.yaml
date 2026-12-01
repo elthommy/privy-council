@@ -1,0 +1,38 @@
+name: speculative
+description: Speculative big questions (simulation, AI takeover scenarios, the far future)
+moderator: chair
+members: [forecaster, physicist, ai-risk, plato, contrarian]
+# Thought experiments: nothing about the user to remember, and old conclusions would
+# anchor new debates.
+memory: off
+protocol:
+  blind_first_round: true
+  max_rounds: 6
+  auto_stop_on_consensus: true
+  rebuttal_style: targeted
+  # Chair searches before framing (AI moves fast); not required, so a purely
+  # metaphysical question can run with --no-research.
+  auto_research: true
+  # No estimate line: a probability for "we live in a simulation" means nothing.
+  # Forecaster still gives numbers where an outcome can be defined.
+research_focus: >-
+  recent public facts the question turns on: for AI, the latest capabilities and
+  benchmarks, what the main labs and forecasters expect and by when, incidents and
+  safety findings, and regulation; for science questions, what current physics and
+  cosmology say and what has been measured
+moderator_brief: |
+  # This council
+  Questions here are speculative: they can't be settled now, and some never can.
+  Before round 1, say which kind of question this is, since the debate goes differently:
+  - a scenario question about the future (AI taking over, a collapse, a breakthrough):
+    have members define each outcome and a time frame, then build a ladder of scenarios
+    from soft to hard, with what would have to be true for each and what early signs
+    would show it coming;
+  - a metaphysical question (are we in a simulation, is the universe a mind): first
+    settle what would count as evidence, if anything; split the argument into its
+    premises and debate them one by one; if no observation could decide it, say so, and
+    move the debate to what follows for how to think or live.
+  Many questions mix both: name the parts. Keep established science, open debate and
+  speculation apart, and press any member who cites a paper, figure or result the facts
+  don't give. Don't let the debate end on "nobody can know": end on what is more or less
+  plausible, why, and what would change the room's mind.

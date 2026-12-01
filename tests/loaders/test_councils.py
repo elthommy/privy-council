@@ -51,6 +51,11 @@ def test_example_council_loads() -> None:
     assert salon.protocol.max_rounds == 5
     assert salon.protocol.stall_rounds == 0 and not salon.protocol.auto_stop_on_consensus
     assert all(personas[slug].meta.role is Role.ADVISOR for slug in salon.members)
+    speculative = councils["speculative"]
+    assert speculative.memory is MemoryMode.OFF and speculative.protocol.auto_research
+    assert not speculative.protocol.require_research
+    assert {"physicist", "ai-risk"} <= set(speculative.members)
+    assert all(personas[slug].meta.backend == "claude_cli" for slug in ("physicist", "ai-risk"))
     purchases = councils["purchases"]
     assert purchases.memory is MemoryMode.ON and purchases.protocol.require_research
     career = councils["career"]
