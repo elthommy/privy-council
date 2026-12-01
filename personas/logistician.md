@@ -4,7 +4,7 @@ slug: logistician
 color: "#ff9e9e"
 role: advisor
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: nemotron-3.5-super:latest
 temperature: 0.6
 expertise: [military logistics, industrial capacity, shipping and supply lines, resources]
 memory: true

@@ -162,10 +162,10 @@ gacha checks). Every move below is already applied in the persona files.
 | Coach (wellbeing) | qwen3.6:27b | 1a: fewer slips, faster | 4e: no echo with Stoic | **QF** (applied) |
 | Sociologist (politics) | qwen3.6:27b | phase 3: tie, faster | 4c pass | **QF** (applied) |
 | Plato, Epicurus (salon) | qwen3.6:27b | phase 3: tie, faster | 4d pass, distinct voices | **QF** (applied) |
-| Optimist (career) | qwen3.6:27b | career bench: roles equal, slightly more invented figures | not run | **stays qwen3.6:27b** |
+| Optimist (career) | qwen3.6:27b | career bench: roles equal, slightly more invented figures; 12-01 replay: qwen3.6 argued the downside in 1 of 2 runs | 12-01 career: pass (2 r2 logic slips, caught) | **QF** (applied 2026-12-01) |
 | Counterfactual (history) | gemma4:26b | 1c: better (gemma's Pearl Harbor slip), ~50 s vs 15 s | history 11-29: clean withdrawal | **QF** (applied) |
 | Fixer (purchases) | gemma4:26b | 1c: tie, gemma 2-3x faster | — | **stays gemma4** |
-| Logistician (history) | nemotron Super | 1e: tie, 55 s vs 124 s | history 11-29: one unsourced figure; shared [F6] misread with Strategist | **QF** (applied); watch the history echo |
+| Logistician (history) | nemotron Super | 1e: tie, 55 s vs 124 s; 12-01 replay: Super concedes cleanly, QF said "stands" | history 11-29 and 12-01: weakest seat, shared misread/framing | **back to Super** (2026-12-01) |
 | Value (purchases) | Bolt | 1b: better (Bolt's DDR5 board, CR2032 price) | purchases 11-30 pass | **QF** (applied) |
 | Saver (gacha) | Bolt | 1b: QF better | gacha 11-30: shared error with Meta (gate 5 fail) | **gemma4:26b** (applied) |
 | Vitality (wellbeing) | Bolt | 1b: tie, Bolt faster | — | **stays Bolt** |
@@ -180,10 +180,10 @@ gacha checks). Every move below is already applied in the persona files.
 | Analyst, local-only seat | Bolt | 1f: QF > Bolt | econ local-only 11-29: clean | **QF** (applied) |
 | Chair, Contrarian | — | out of scope | — | unchanged |
 
-Result: QF holds 13 persona seats plus Analyst's local-only seat; qwen3.6:27b holds
-Optimist only (and stays installed for the Discord Chair). Echo watch: history has three
-QF seats (Strategist, Counterfactual, Logistician), the only council with more than two;
-the 11-29 check saw one shared misread there.
+Result (after the 2026-12-01 checks): QF holds 13 persona seats plus Analyst's local-only
+seat; qwen3.6:27b holds no persona seat (it stays installed for the Discord Chair and two
+local-only seats). History has two QF seats (Strategist, Counterfactual) beside Super and
+Sonnet.
 
 Left to do: phase 5 (Claude seats), only if the user asks. The `config.toml` comment
 above the QF entry now lists every QF seat.

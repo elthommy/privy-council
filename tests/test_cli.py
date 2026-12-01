@@ -16,7 +16,7 @@ def test_personas_list_shows_badges() -> None:
     assert result.exit_code == 0, result.output
     assert "@Chair" in result.output
     assert "+Compounder" in result.output
-    assert "ollama:qwen3.6:27b" in result.output
+    assert "ollama:qwen3.8-flash-next:iq4xs" in result.output
 
 
 def test_validate_repo_examples_ok() -> None:

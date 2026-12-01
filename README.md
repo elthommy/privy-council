@@ -249,7 +249,7 @@ Current models (the persona files are the source of truth; `council personas lis
 | Empiricist | advisor | Claude `sonnet` | politics |
 | Historian | advisor | Claude `sonnet` | politics, history |
 | Specialist | advisor | Claude `sonnet` | purchases |
-| Optimist | advisor | `qwen3.6:27b` | career |
+| Optimist | advisor | `qwen3.8-flash-next:iq4xs` | career |
 | Stoic | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
 | Coach | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
 | Plato | advisor | `qwen3.8-flash-next:iq4xs` | salon |
@@ -270,7 +270,7 @@ Current models (the persona files are the source of truth; `council personas lis
 | Economist | advisor | `nemotron-3.5-bolt:latest` | geopolitics |
 | Macro | advisor | Claude `sonnet` | economics |
 | PolSci | advisor | `nemotron-3.5-bolt:latest` | politics |
-| Logistician | advisor | `qwen3.8-flash-next:iq4xs` | history |
+| Logistician | advisor | `nemotron-3.5-super:latest` | history |
 | Value | advisor | `qwen3.8-flash-next:iq4xs` | purchases |
 | Meta | advisor | `qwen3.8-flash-next:iq4xs` | gacha |
 | Saver | risk_officer | `gemma4:26b` | gacha |

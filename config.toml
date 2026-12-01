@@ -33,9 +33,10 @@ think = false   # thinks by default; at ~5 tok/s a draft would take minutes
 # by hand (Ollama can't pull sharded GGUFs), 93.7 GB, ~75 % on CPU at 12k; ~19 tok/s,
 # 25-65 s turns. Seats since 2026-11-29 (replay benches, docs/plan-qwen38-flash-next.md):
 # Strategist, Meta, Stoic, Coach (from qwen3.6:27b: fewer slips, ~1.6x faster),
-# Counterfactual (from gemma4) and Logistician (from Super); since 2026-11-30 also Value
-# (from Bolt), Fan (from muse), Sociologist, Plato and Epicurus (from qwen3.6:27b),
-# all live-checked (phase 4). Swaps with gemma4, qwen3.6
+# Counterfactual (from gemma4); since 2026-11-30 also Value (from Bolt), Fan (from muse),
+# Sociologist, Plato and Epicurus (from qwen3.6:27b), all live-checked (phase 4); since
+# 2026-12-01 Optimist (from qwen3.6:27b). Logistician went back to Super (2026-12-01: a
+# false "stands" and miscited facts; history now has two seats here). Swaps with gemma4, qwen3.6
 # and Bolt take ~7-8 s. No repair yet: not benched.
 [ollama.models."qwen3.8-flash-next:iq4xs"]
 num_ctx = 12288

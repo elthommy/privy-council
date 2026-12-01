@@ -21,9 +21,9 @@ def test_check_config_lists_required_models() -> None:
     health, models = check_config(repo_settings())
     assert health.ok
     assert models == {
-        "qwen3.6:27b",
         "gemma4:26b",
         "muse-glimmer:30b",
+        "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",
     }
