@@ -1,7 +1,7 @@
 # Plan: can `qwen3.8-flash-next` take council seats?
 
-Status: planned 2026-11-29; phases 0-3 done 2026-11-29/30 (results in `docs/STATUS.md`).
-Phase 4 live checks remain: see "Next session" at the end.
+Status: planned 2026-11-29; phases 0-4 done 2026-11-29/30 (phase 4 results at the end).
+Phase 6 (the seat-by-seat decision) remains.
 
 ## Scope
 
@@ -131,20 +131,19 @@ stays installed for the Discord Chair whatever happens. If QF takes no seat,
 - Ollama 0.40.19 passes the load gate for every seat model, including loads right after
   qwen3.8-flash-next.
 
-## Next session: phase 4 live checks
+## Phase 4 results (2026-11-30)
 
-Same method as before: one session per council, 2 rounds, a made-up question, memory off,
-scratch root (`scripts/live_session.py setup ROOT --council C --max-rounds 2 --memory off`),
-answers read by hand, then the ledger copied to `data/usage.jsonl`. Each step stops at a
-round boundary. Order by value:
+One 2-round session per council, made-up questions, memory off, scratch roots
+(`scripts/live_session.py`), turns read by hand. About 61 min of GPU and 45 Claude calls
+in all. No load problem between QF, Bolt and gemma4 in any session.
 
-| Step | Council and seats checked | What to read | GPU | Claude calls |
-|---|---|---|---|---|
-| 4a | gacha: Meta + Fan on QF, Saver + Contrarian on gemma4 | the Meta/Saver echo is gone; Fan in role; no shared error between the two QF seats or the two gemma seats | ~20 min | ~7 |
-| 4b | geopolitics: Strategist on QF beside Economist and Realist on Bolt | QF/Bolt swaps live, Strategist's slips (it misread a fact in history) | ~25 min | ~12 |
-| 4c | politics: Sociologist on QF | in role, sourced, corrections clean | ~15 min | ~10 |
-| 4d | salon: Plato + Epicurus on QF | distinct voices, no echo between the two QF seats | ~10-15 min | ~4 |
-| 4e | wellbeing, Stoic only: replay Stoic on 3 turns (`flaw_bench.py --original`), or move it back to qwen3.6:27b | Stoic and Coach (both QF) said near-identical things on 2026-11-29 | ~10 min | 0 |
+| Step | Council, QF seats | Result |
+|---|---|---|
+| 4a | gacha: Meta, Fan | Pass. Same question as the session that showed the Meta/Saver echo: the echo is gone (Meta "pull if your teams need it", Fan and Saver "wait" with different arguments). |
+| 4b | geopolitics: Strategist | Pass. In role, sourced, close to the Sonnet seats' estimates; clean retraction when corrected. One slip: "doesn't change my estimate", then moved 8 % to 4 %. |
+| 4c | politics: Sociologist | Pass. In role (amplification vs causation), clean retraction of an unsourced cause, proposed a test that tells the two apart. |
+| 4d | salon: Plato, Epicurus | Pass. Same conclusion, distinct arguments and voices; no echo. Plato's correction was half-right. |
+| 4e | wellbeing: Stoic (beside Coach) | Pass. Clearly Stoic this time; no echo with Coach. A replay on qwen3.6:27b was no better and made more slips, so Stoic stays on QF. |
 
-Total about 85 min of GPU and 35 Claude calls; it can be split over several slots.
-Then phase 6: a seat-by-seat summary for the user, and any move back decided there.
+The typical QF slip is a correction that is half-right or contradicts its own last
+sentence. The Chair or the synthesis caught each one.
