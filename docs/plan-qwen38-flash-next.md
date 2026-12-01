@@ -1,7 +1,7 @@
 # Plan: can `qwen3.8-flash-next` take council seats?
 
 Status: planned 2026-11-29; phases 0-4 done 2026-11-29/30 (phase 4 results at the end).
-Phase 6 (the seat-by-seat decision) remains.
+Phase 6 done 2026-12-01 (seat table at the end).
 
 ## Scope
 
@@ -147,3 +147,43 @@ in all. No load problem between QF, Bolt and gemma4 in any session.
 
 The typical QF slip is a correction that is half-right or contradicts its own last
 sentence. The Chair or the synthesis caught each one.
+
+## Phase 6: seat table (2026-12-01)
+
+QF = `qwen3.8-flash-next:iq4xs`. Gates: 1 invented specifics, 2 role, 3 format,
+4 speed, 5 echo (see "Gates"). "Live" is the phase 4 check (or the 11-29 history and
+gacha checks). Every move below is already applied in the persona files.
+
+| Seat (council) | Incumbent | Replay result | Live | Recommendation |
+|---|---|---|---|---|
+| Strategist (geopolitics, history) | qwen3.6:27b | 1a: fewer slips, 36 s vs 59 s | 4b pass | **QF** (applied) |
+| Meta (gacha) | qwen3.6:27b | 1a: fewer slips, faster | 4a pass, echo with Saver gone | **QF** (applied) |
+| Stoic (wellbeing) | qwen3.6:27b | 1a: more Stoic, faster | 4e pass; replay on qwen3.6 made more slips | **QF** (applied) |
+| Coach (wellbeing) | qwen3.6:27b | 1a: fewer slips, faster | 4e: no echo with Stoic | **QF** (applied) |
+| Sociologist (politics) | qwen3.6:27b | phase 3: tie, faster | 4c pass | **QF** (applied) |
+| Plato, Epicurus (salon) | qwen3.6:27b | phase 3: tie, faster | 4d pass, distinct voices | **QF** (applied) |
+| Optimist (career) | qwen3.6:27b | career bench: roles equal, slightly more invented figures | not run | **stays qwen3.6:27b** |
+| Counterfactual (history) | gemma4:26b | 1c: better (gemma's Pearl Harbor slip), ~50 s vs 15 s | history 11-29: clean withdrawal | **QF** (applied) |
+| Fixer (purchases) | gemma4:26b | 1c: tie, gemma 2-3x faster | — | **stays gemma4** |
+| Logistician (history) | nemotron Super | 1e: tie, 55 s vs 124 s | history 11-29: one unsourced figure; shared [F6] misread with Strategist | **QF** (applied); watch the history echo |
+| Value (purchases) | Bolt | 1b: better (Bolt's DDR5 board, CR2032 price) | purchases 11-30 pass | **QF** (applied) |
+| Saver (gacha) | Bolt | 1b: QF better | gacha 11-30: shared error with Meta (gate 5 fail) | **gemma4:26b** (applied) |
+| Vitality (wellbeing) | Bolt | 1b: tie, Bolt faster | — | **stays Bolt** |
+| Rigor (purchases, finance) | Bolt | phase 0 + 1b: tie or QF slightly better, Bolt faster | — | **stays Bolt** |
+| PolSci (politics) | Bolt | phase 3: tie, not faster | — | **stays Bolt** |
+| Realist, Economist (geopolitics) | Bolt | phase 0: QF ≥ Bolt, not tested as a seat move | 4b: Bolt seats ran beside Strategist | **stay Bolt** |
+| Steelman (politics) | gemma4:26b | phase 3: tie, not faster | — | **stays gemma4** |
+| Socrates, Nietzsche (salon) | gemma4:26b | phase 3: tie, not faster | — | **stay gemma4** |
+| Fan (gacha) | muse-glimmer:30b | 1d: QF ≥ muse, ~9x faster | 4a pass | **QF** (applied) |
+| Pragmatist (finance, purchases) | muse-glimmer:30b | 1d: tie at best, a false "stands" in r4 | — | **stays muse** |
+| Macro, Analyst (economics) | Sonnet | 1f: estimates don't move after a conceded error | — | **stay Sonnet** |
+| Analyst, local-only seat | Bolt | 1f: QF > Bolt | econ local-only 11-29: clean | **QF** (applied) |
+| Chair, Contrarian | — | out of scope | — | unchanged |
+
+Result: QF holds 13 persona seats plus Analyst's local-only seat; qwen3.6:27b holds
+Optimist only (and stays installed for the Discord Chair). Echo watch: history has three
+QF seats (Strategist, Counterfactual, Logistician), the only council with more than two;
+the 11-29 check saw one shared misread there.
+
+Left to do: phase 5 (Claude seats), only if the user asks. The `config.toml` comment
+above the QF entry now lists every QF seat.
