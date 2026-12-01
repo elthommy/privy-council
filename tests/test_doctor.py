@@ -36,13 +36,12 @@ def test_check_config_local_only_lists_the_seat_map_models() -> None:
     assert models == {
         "qwen3.6:27b",
         "gemma4:26b",
-        "gpt-oss:120b",
         "muse-glimmer:30b",
         "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",
     }
-    assert "local-only seat map: 7 model(s)" in health.details
+    assert "local-only seat map: 6 model(s)" in health.details
 
 
 def test_check_config_local_only_reports_a_bad_seat(

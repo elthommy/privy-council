@@ -174,7 +174,7 @@ follow_up = true              # before round 1, search again for what the first 
 
 [local_only]                  # M15: no Claude at all; Claude seats run on local models
 enabled = false               # true: `council new` / `compare new` default to --local-only
-default_model = "gpt-oss:120b"                  # Claude seats not listed below
+default_model = "qwen3.8-flash-next:iq4xs"      # Claude seats not listed below
 moderator_model = "nemotron-3.5-super:latest"   # the Chair (M15 bench)
 moderator_num_ctx = 24576     # for every seat on moderator_model (one size: no reloads)
 

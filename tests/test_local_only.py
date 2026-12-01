@@ -51,7 +51,7 @@ def test_every_claude_seat_moves_to_its_local_model(
     assert seated["chair"].meta.synthesis_model is None  # opus belongs to the CLI
     assert seated["forecaster"].meta.model == SUPER  # [local_only.seats]
     assert seated["kindness"].meta.model == "qwen3.6:27b"
-    assert seated["compounder"].meta.model == "gpt-oss:120b"  # default_model
+    assert seated["compounder"].meta.model == "qwen3.8-flash-next:iq4xs"  # default_model
     assert seated["rigor"] is personas["rigor"]  # local seats stay as they are
     assert personas["chair"].meta.backend is BackendKind.CLAUDE_CLI  # copies only
 
@@ -173,7 +173,7 @@ async def test_a_full_local_only_session_makes_no_claude_call(
     meta = h.store.load_meta()
     assert meta.local_only
     assert meta.models["chair"] == [f"ollama:{SUPER}"]
-    assert meta.models["compounder"] == ["ollama:gpt-oss:120b"]
+    assert meta.models["compounder"] == ["ollama:qwen3.8-flash-next:iq4xs"]
     system = [m.text for m in h.engine.messages if m.speaker == "system"]
     assert any(t.startswith("Local-only mode:") for t in system)
 

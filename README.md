@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/d333134b-8f4b-471b-b7f6-07eda01f0c05
 
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 - The `claude` CLI, logged in (`claude` once, interactively). `ANTHROPIC_API_KEY` is removed from its environment: council never uses the API.
-- [Ollama](https://ollama.com) with the models the personas use (see `council personas list`), e.g. `ollama pull qwen3.6:27b`, `ollama pull gemma4:26b`, `ollama pull muse-glimmer:30b`, `ollama pull nemotron-3.5-super` (and `qwen3.6:latest` if you turn on the Claude fallback, `gpt-oss:120b` for local-only mode). `qwen3.8-flash-next:iq4xs` has no Ollama tag: import unsloth's UD-IQ4_XS GGUF with `scripts/ollama_import_sharded.py` (see `docs/ollama-sharded-gguf.md`).
+- [Ollama](https://ollama.com) with the models the personas use (see `council personas list`), e.g. `ollama pull qwen3.6:27b`, `ollama pull gemma4:26b`, `ollama pull muse-glimmer:30b`, `ollama pull nemotron-3.5-super` (and `qwen3.6:latest` if you turn on the Claude fallback, `qwen3.8-flash-next:iq4xs` also serves local-only mode). `qwen3.8-flash-next:iq4xs` has no Ollama tag: import unsloth's UD-IQ4_XS GGUF with `scripts/ollama_import_sharded.py` (see `docs/ollama-sharded-gguf.md`).
 
 ```bash
 uv sync
@@ -156,7 +156,7 @@ uv run council compare new geopolitics "Will the EU agree new sanctions before 2
 
 `--local-only` on `council new` or `compare new` runs a session without Claude. Set `[local_only] enabled = true` to make it the default; `--no-local-only` overrides it either way.
 
-- **Seats.** Every Claude seat moves to a local model from `[local_only]`: Chair to `moderator_model` (nemotron Super), the seats listed in `[local_only.seats]` to their model, and the rest to `default_model` (gpt-oss:120b). Persona files don't change. The session records the models it actually ran on.
+- **Seats.** Every Claude seat moves to a local model from `[local_only]`: Chair to `moderator_model` (nemotron Super), the seats listed in `[local_only.seats]` to their model, and the rest to `default_model` (qwen3.8-flash-next). Persona files don't change. The session records the models it actually ran on.
 - **Chair's context.** Every seat on `moderator_model` runs at `moderator_num_ctx` (24k), because Ollama reloads a model whose context size changes. At 12k, trimming cut the facts Chair needed to catch errors.
 - **No Claude, guaranteed.** The backend registry refuses the Claude CLI outright in this mode, whatever the call. `personas new` refuses when `[local_only] enabled` is set, and so does `compare new --judge`, since both need Claude.
 - **No web research, unless you enable local search.** By default, councils that require research still run, with a notice: facts come from you and the dossier, other figures from the members' memory. `--research` is refused. With local search on (below), research works as in normal sessions.
