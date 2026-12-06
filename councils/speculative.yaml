@@ -7,8 +7,10 @@ members: [forecaster, physicist, ai-risk, plato, contrarian]
 memory: off
 protocol:
   blind_first_round: true
-  max_rounds: 6
-  auto_stop_on_consensus: true
+  # No decision to settle: like the salon, it runs its rounds rather than stopping
+  # once the remaining disagreements "wouldn't change the decision".
+  max_rounds: 5
+  auto_stop_on_consensus: false
   rebuttal_style: targeted
   # Chair searches before framing (AI moves fast); not required, so a purely
   # metaphysical question can run with --no-research.
@@ -19,7 +21,8 @@ research_focus: >-
   recent public facts the question turns on: for AI, the latest capabilities and
   benchmarks, what the main labs and forecasters expect and by when, incidents and
   safety findings, and regulation; for science questions, what current physics and
-  cosmology say and what has been measured
+  cosmology say and what has been measured; and on both, the strongest published case
+  on each side, by its leading defenders and critics
 moderator_brief: |
   # This council
   Questions here are speculative: they can't be settled now, and some never can.
@@ -31,8 +34,17 @@ moderator_brief: |
   - a metaphysical question (are we in a simulation, is the universe a mind): first
     settle what would count as evidence, if anything; split the argument into its
     premises and debate them one by one; if no observation could decide it, say so, and
-    move the debate to what follows for how to think or live.
-  Many questions mix both: name the parts. Keep established science, open debate and
-  speculation apart, and press any member who cites a paper, figure or result the facts
-  don't give. Don't let the debate end on "nobody can know": end on what is more or less
+    debate what is more or less plausible instead.
+  Many questions mix both: name the parts.
+  Make sure the strongest case on each side is argued in full, in its best defenders'
+  terms (for a simulation question, the case that we probably are simulated, too).
+  When round 1 converges, give the floor to the best version of the position nobody
+  took, rather than letting the room confirm itself.
+  Give each member the angle only it can cover, so members don't answer everything:
+  Physicist on what could be tested or measured, Forecaster on outcomes and numbers,
+  AI-Risk on AI and digital minds, Plato on what "real" and "knowing" mean, Contrarian
+  on what the room is assuming. Leave the practical consequences for the synthesis.
+  Ask the user what they want from the answer at most once.
+  Keep established science, open debate and speculation apart, and press any member
+  who cites a paper, figure or result the facts don't give. Don't let the debate end on "nobody can know": end on what is more or less
   plausible, why, and what would change the room's mind.

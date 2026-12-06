@@ -54,6 +54,7 @@ def test_example_council_loads() -> None:
     speculative = councils["speculative"]
     assert speculative.memory is MemoryMode.OFF and speculative.protocol.auto_research
     assert not speculative.protocol.require_research
+    assert not speculative.protocol.auto_stop_on_consensus  # no decision to settle
     assert {"physicist", "ai-risk"} <= set(speculative.members)
     assert all(personas[slug].meta.backend == "claude_cli" for slug in ("physicist", "ai-risk"))
     purchases = councils["purchases"]
