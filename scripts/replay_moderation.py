@@ -12,6 +12,7 @@ Use a --root whose data dir is a scratch dir: calls go into its usage.jsonl, and
 without --memory the moderator's memory is empty. --memory DIR replays with the
 memory under DIR/memory (a copy of it as it stood then; the replay never writes it).
 --runs N sends each round's update N times; the stall count follows the last run.
+--model sends the update to another model of the moderator's backend (e.g. opus).
 
 --pick-read: when an update asks for no page read, also ask a local moderator which
 cited page holds a missing figure (the engine's page pick; one more local call, no
@@ -98,7 +99,9 @@ def _meta_at(meta: SessionMeta, events: list[Event], round_: int, stalled: int) 
     return out
 
 
-async def _replay(engine: DebateEngine, round_: int, dry_run: bool) -> ModeratorDecision | None:
+async def _replay(
+    engine: DebateEngine, round_: int, dry_run: bool, model: str | None = None
+) -> ModeratorDecision | None:
     """Send the moderator's update for the engine's round; print and return its decision."""
     last_round = round_ >= engine.council.protocol.max_rounds
     stats = dynamics.member_stats(engine.messages, list(engine.members), round_)
@@ -116,6 +119,7 @@ async def _replay(engine: DebateEngine, round_: int, dry_run: bool) -> Moderator
             messages=messages,
             json_schema=engine._moderator_schema(),
             max_output=MODERATE_MIN_OUTPUT_TOKENS,
+            model=model,
         )
         return result
 
@@ -213,6 +217,7 @@ async def main() -> None:
     parser.add_argument("--memory", type=Path, default=None, help="Read DIR/memory")
     parser.add_argument("--runs", type=int, default=1, help="Updates sent per round")
     parser.add_argument("--dry-run", action="store_true", help="Build prompts, call nothing")
+    parser.add_argument("--model", default=None, help="Moderator model override (e.g. opus)")
     parser.add_argument(
         "--pick-read", action="store_true", help="Also run a local moderator's page pick"
     )
@@ -234,7 +239,7 @@ async def main() -> None:
             events[: updates[round_ - 1]],
             args.memory,
         )
-        decision = await _replay(engine, round_, args.dry_run)
+        decision = await _replay(engine, round_, args.dry_run, args.model)
         if decision is None:
             continue
         stats = dynamics.member_stats(engine.messages, list(engine.members), round_)
