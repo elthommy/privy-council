@@ -68,7 +68,7 @@ async def test_registry_routes_by_backend(tmp_path: Path, personas: dict[str, Pe
     registry = BackendRegistry(repo_settings())
     chair = registry.route(personas["chair"])
     rigor = registry.route(personas["rigor"])
-    assert isinstance(chair.backend, ClaudeCliBackend) and chair.model == "sonnet"
+    assert isinstance(chair.backend, ClaudeCliBackend) and chair.model == "opus"
     assert isinstance(rigor.backend, OllamaBackend) and rigor.model == "nemotron-3.5-bolt:latest"
     assert registry.route(personas["pragmatist"]).backend is rigor.backend  # shared instance
     await registry.aclose()

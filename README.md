@@ -240,7 +240,7 @@ Current models (the persona files are the source of truth; `council personas lis
 
 | Persona | Role | Model | Councils |
 |---|---|---|---|
-| Chair | moderator | Claude `sonnet` | all |
+| Chair | moderator | Claude `opus` | all |
 | Compounder | advisor | Claude `sonnet` | finance |
 | Counsel | advisor | Claude `sonnet` | career |
 | Kindness | advisor | Claude `sonnet` | wellbeing |

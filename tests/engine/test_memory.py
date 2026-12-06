@@ -96,7 +96,7 @@ async def test_close_writes_private_notes_for_every_persona(
     local = [r.tag.persona for r in h.ollama.requests if r.tag.purpose == "memory"]
     assert local == ["rigor", "pragmatist", "contrarian"]
     claude = {r.tag.persona: r.model for r in h.claude.requests if r.tag.purpose == "memory"}
-    assert claude == {"chair": "sonnet", "compounder": "sonnet"}
+    assert claude == {"chair": "opus", "compounder": "sonnet"}
 
 
 async def test_second_session_uses_notes_from_the_first_and_reset_works(
@@ -142,7 +142,7 @@ async def test_shared_facts_wait_for_keep_and_reach_everyone(
     assert h.store.load_meta().runtime.memory_review.facts == proposal.facts
     assert h.engine.memory_review_pending
     shared_req = next(r for r in h.claude.requests if r.tag.purpose == "shared_memory")
-    assert shared_req.model == "sonnet" and shared_req.json_schema is not None
+    assert shared_req.model == "opus" and shared_req.json_schema is not None
 
     await h.engine.keep("2")
     assert store.read_shared().strip().endswith("The user earns 3k a month.")

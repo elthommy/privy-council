@@ -156,12 +156,18 @@ async def test_estimate_and_budget_warnings(
     assert "session usage to 41/40" in h.engine.budget_warnings(41)[0]
 
 
+def sonnet_chair(personas: dict[str, Persona]) -> dict[str, Persona]:
+    """Return the personas with Chair on sonnet and an opus synthesis_model."""
+    chair = personas["chair"]
+    meta = chair.meta.model_copy(update={"model": "sonnet", "synthesis_model": "opus"})
+    return {**personas, "chair": chair.model_copy(update={"meta": meta})}
+
+
 async def test_synthesis_uses_synthesis_model(
     tmp_path: Path,
     personas: dict[str, Persona],
 ) -> None:
-    assert personas["chair"].meta.synthesis_model == "opus"  # the repo example
-    h = Harness(tmp_path, personas, standard_responder([]))
+    h = Harness(tmp_path, sonnet_chair(personas), standard_responder([]))
     await h.engine.step()
     await h.engine.close()
     models = {r.tag.purpose: r.model for r in h.claude.requests}
@@ -185,7 +191,7 @@ async def test_synthesis_model_limit_falls_back_to_usual_model(
             return BackendRateLimitError("opus weekly limit")
         return base(req)
 
-    h = Harness(tmp_path, personas, respond)
+    h = Harness(tmp_path, sonnet_chair(personas), respond)
     await h.engine.step()
     await h.engine.close()
     assert h.state() is SessionState.CLOSED
@@ -198,7 +204,7 @@ async def test_local_fallback_ignores_synthesis_model(
     tmp_path: Path,
     personas: dict[str, Persona],
 ) -> None:
-    h = Harness(tmp_path, personas, standard_responder([]), fallback=True)
+    h = Harness(tmp_path, sonnet_chair(personas), standard_responder([]), fallback=True)
     await h.engine.step()
     h.engine.claude_exhausted = True
     await h.engine.close()

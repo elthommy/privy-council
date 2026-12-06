@@ -197,7 +197,7 @@ def test_local_moderator_estimate_uses_the_local_default(
     settings: Settings, personas: dict[str, Persona], tmp_path: Path
 ) -> None:
     ledger = Ledger.in_data_dir(tmp_path)
-    ledger.record(UsageEntry(model="sonnet", purpose="moderate", latency_s=20.0))
+    ledger.record(UsageEntry(model="opus", purpose="moderate", latency_s=20.0))
     assert estimate.moderator_history(ledger, personas["chair"]) == 20.0
     seated = local_personas(settings, personas, {"chair"})
     local = estimate.moderator_history(ledger, seated["chair"])

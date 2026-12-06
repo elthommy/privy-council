@@ -104,7 +104,9 @@ def test_apply_reseats_and_changes_roster(
 def test_moderator_backend_switch_drops_its_synthesis_model(
     preset: CouncilPreset, personas: dict[str, Persona]
 ) -> None:
-    assert personas["chair"].meta.synthesis_model is not None
+    chair = personas["chair"]
+    meta = chair.meta.model_copy(update={"synthesis_model": "opus"})
+    personas = {**personas, "chair": chair.model_copy(update={"meta": meta})}
     same = parse_variant("v:chair=haiku")
     _, seated = apply_variant(preset, personas, same, 2)
     assert seated["chair"].meta.synthesis_model == personas["chair"].meta.synthesis_model

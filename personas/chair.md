@@ -4,8 +4,7 @@ slug: chair
 color: "#61afef"
 role: moderator
 backend: claude_cli
-model: sonnet
-synthesis_model: opus     # the final synthesis only: one call per session
+model: opus
 max_output_tokens: 4000   # debate-state JSON and the synthesis run long
 expertise: [facilitation, structured debate, synthesis]
 memory: true
