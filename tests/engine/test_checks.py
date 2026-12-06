@@ -108,6 +108,17 @@ def test_a_count_before_a_board_name_is_not_in_the_wrong_unit() -> None:
     assert "wrong_unit" not in kinds
 
 
+def test_a_date_is_not_a_figure_in_the_wrong_unit() -> None:
+    given = (
+        "Question: a cut before 30 June 2027?\n"
+        "# Fresh facts\n- [F1] Meetings: 4 Feb, 18 Mar, 29 Apr and 10 Jun 2027 (https://x)\n"
+        "- [F2] Rate held on 29 October; next decision 17 décembre (https://y)\n"
+    )
+    text = "A cut announced by 10 June 2027 is unlikely; 29 Oct and 17 Dec were holds."
+    assert checks.figure_flaws(text, given, given, "Macro") == []
+    assert checks.topic_units(given) == frozenset()
+
+
 def test_estimate_label_belongs_to_the_nearest_figure() -> None:
     figs = checks.figures("Over 3 years that is €60 a year (estimate, from memory).")
     assert [(f.text, f.labelled) for f in figs] == [("3 years", False), ("€60", True)]

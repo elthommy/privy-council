@@ -186,7 +186,15 @@ _NOT_UNIT_WORDS = (
     "but not more less most least other times out off its their his her you your our "
     "les des pour avec par sur sous dans entre plus moins que qui une aux"
 )
-_NOT_UNITS = frozenset(_NOT_UNIT_WORDS.split())
+# Months: a date, not an amount. "10 Jun" in the facts and "10 June" in a turn were
+# two units of 10, a false WRONG_UNIT (2026-12-06 live check).
+_MONTH_WORDS = (
+    "january february march april june july august september october november december "
+    "jan feb mar apr jun jul aug sep sept oct nov dec "
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre "
+    "janv févr fév avr juil aoû déc"
+)
+_NOT_UNITS = frozenset(_NOT_UNIT_WORDS.split()) | frozenset(_MONTH_WORDS.split())
 # Small numbers written as words, read before a named unit only ("one Astrite", not
 # "one-time" or "two boards"): "one" and "two" are everywhere else in prose.
 _SPELLED_VALUES = {
