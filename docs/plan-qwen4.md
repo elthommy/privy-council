@@ -1,7 +1,50 @@
 # Plan: can `qwen4` take the qwen3.8-flash-next seats?
 
-Status: planned 2026-12-06; steps 1-3 of the first look done that day (results in
-`docs/STATUS.md`, "Models to try later"). Next session: phase 0 onward.
+Status: planned 2026-12-06; first look and phases 0-3 (plus the repair bench) done
+by 2026-12-07 20:00. **Next: phase 5, waiting for the user's approval of the seat
+table below**; then phase 6 (live checks).
+
+## Phase 5: seat table (2026-12-07)
+
+| Seat | Now | qwen4 result | Proposal |
+|---|---|---|---|
+| Strategist, Coach, Counterfactual, Fan, Sociologist, Plato, Epicurus, Optimist | QF | pass, as good as QF or better, ~2x faster | **qwen4** |
+| Meta | QF | content good; `<meta>` wrapper fixed by repair | **qwen4, with `repair = true`** |
+| Stoic | QF | two slips on the user's schedule, plainer voice | stays QF |
+| Value | QF | two miscitations, DDR4 parts in the DDR5 path | stays QF |
+| Economics Macro, Analyst | Sonnet | fail: keeps its estimate after conceding | stays Sonnet |
+| Discord local Chair | qwen3.6:latest | 3/79 caught, 4 false, 57 s (qwen3.6: 7/79, 2, 38 s) | stays qwen3.6 |
+| Local-only default, Analyst | QF | no direct bench (Analyst is close to phase 2, which both fail) | user's call |
+
+Config if approved: `[ollama.models."qwen4:latest"]` with `num_ctx = 12288`,
+`think = false`, `repair = true`. Echo councils for phase 6 (two or more qwen4 seats):
+history (Strategist, Counterfactual), gacha (Meta, Fan), salon (Plato, Epicurus);
+wellbeing drops out (Stoic stays QF, so Coach is its only qwen4 seat). Phase 7 (`ollama rm` QF) does not apply: QF keeps
+Stoic and Value.
+
+**Repair bench** (`data/bench/runs/repair-qwen4.{jsonl,log}`, 13 drafts, 2 natural
+plus 11 seeded): 13/13 posted, 14 -> 0 flags, 23 s a fix. By hand: the Meta wrapper
+was stripped with the text unchanged; Value's two miscitations fixed with no new claim;
+5 seeded drafts back to the clean original word for word, 5 a tag fix with small
+rewording; one (counterfactual:1) fixed but dropped an unsourced counterfactual
+sentence (lost content, no new invention). On a par with the M19 gate (Bolt 24/25).
+
+**Phase 3, all 16 rounds**: 16/16 JSON first try, 3/79 caught, 4 false alarms,
+7 unlabelled, 57 s a round. Fail against the current Discord Chair.
+
+## Results of phases 1-3 (2026-12-06/07)
+
+- **Phase 1** (QF's 57 seat prompts, read by hand): qwen4 about 2x faster than QF,
+  answers 1.3-4x longer. Pass, as good as QF or better: Strategist, Coach, Fan,
+  Sociologist, Plato, Epicurus, Optimist, Counterfactual (one answer repeated its
+  first paragraph). Lean QF: Stoic (two factual slips on the user's schedule, plainer
+  voice) and Value (two miscitations, DDR4 parts priced in the DDR5 path). Meta: good
+  content, one `<meta>` wrapper; depends on the repair bench.
+- **Phase 2** (economics seat): fail. It concedes the error but keeps its estimate
+  (Macro 30-33 against Sonnet's 18-24, Analyst 8-10 against 12-17). Macro and Analyst
+  stay on Sonnet.
+- **Phase 3** (Discord Chair): see above; at 10/16 rounds it was 3/57, 3 false, 63 s.
+- **Phase 5**: the table above replaces the expected proposal.
 
 ## Scope
 

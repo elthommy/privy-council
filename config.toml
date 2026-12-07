@@ -36,9 +36,21 @@ think = false   # thinks by default; at ~5 tok/s a draft would take minutes
 # Counterfactual (from gemma4); since 2026-11-30 also Value (from Bolt), Fan (from muse),
 # Sociologist, Plato and Epicurus (from qwen3.6:27b), all live-checked (phase 4); since
 # 2026-12-01 Optimist (from qwen3.6:27b). Logistician went back to Super (2026-12-01: a
-# false "stands" and miscited facts; history now has two seats here). Swaps with gemma4, qwen3.6
-# and Bolt take ~7-8 s. No repair yet: not benched.
+# false "stands" and miscited facts). Since 2026-12-07 only Stoic and Value (and the
+# local-only Analyst): the other seats moved to qwen4. Swaps with gemma4, qwen3.6 and
+# Bolt take ~7-8 s. No repair yet: not benched.
 [ollama.models."qwen3.8-flash-next:iq4xs"]
+num_ctx = 12288
+think = false   # thinks by default
+
+# qwen4: Qwen4-35B-A3B (~3B active), Q4_K_M 36 GB, ~22 GB resident at 12k (64/36 %
+# CPU/GPU), 9.5 s load, ~25 tok/s; needs Ollama 0.40.21. Since 2026-12-07
+# (docs/plan-qwen4.md): Strategist, Meta, Coach, Counterfactual, Fan, Sociologist, Plato,
+# Epicurus and Optimist (from qwen3.8-flash-next: as good or better on its 57 seat
+# prompts, ~2x faster) and the local-only default. Stoic and Value stayed (slips on the
+# user's details); it keeps its estimate after conceding an error (economics stays Sonnet).
+[ollama.models."qwen4:latest"]
+repair = true   # repair bench 2026-12-07: 13/13 fixed (Meta's <meta> wrapper among them)
 num_ctx = 12288
 think = false   # thinks by default
 
@@ -174,7 +186,7 @@ follow_up = true              # before round 1, search again for what the first 
 
 [local_only]                  # M15: no Claude at all; Claude seats run on local models
 enabled = false               # true: `council new` / `compare new` default to --local-only
-default_model = "qwen3.8-flash-next:iq4xs"      # Claude seats not listed below
+default_model = "qwen4:latest"                  # Claude seats not listed below
 moderator_model = "nemotron-3.5-super:latest"   # the Chair (M15 bench)
 moderator_num_ctx = 24576     # for every seat on moderator_model (one size: no reloads)
 

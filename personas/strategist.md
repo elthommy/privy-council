@@ -4,7 +4,7 @@ slug: strategist
 color: "#ff6e6e"
 role: advisor
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: qwen4:latest
 temperature: 0.7
 expertise: [military strategy, operations, force generation, attrition warfare, military history]
 memory: true

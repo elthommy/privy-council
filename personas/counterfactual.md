@@ -4,7 +4,7 @@ slug: counterfactual
 color: "#2ac3de"
 role: devil_advocate
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: qwen4:latest
 temperature: 0.8
 expertise: [counterfactual history, causal reasoning, contingency]
 memory: true

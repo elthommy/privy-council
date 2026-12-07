@@ -4,7 +4,7 @@ slug: fan
 color: "#c3e88d"
 role: advisor
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: qwen4:latest
 temperature: 0.8
 expertise: [character appeal, playstyle, player enjoyment, collecting]
 memory: true

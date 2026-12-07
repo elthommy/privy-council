@@ -26,6 +26,7 @@ def test_check_config_lists_required_models() -> None:
         "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",
+        "qwen4:latest",
     }
 
 
@@ -40,8 +41,9 @@ def test_check_config_local_only_lists_the_seat_map_models() -> None:
         "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",
+        "qwen4:latest",
     }
-    assert "local-only seat map: 6 model(s)" in health.details
+    assert "local-only seat map: 7 model(s)" in health.details
 
 
 def test_check_config_local_only_reports_a_bad_seat(

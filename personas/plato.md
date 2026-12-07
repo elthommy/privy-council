@@ -4,7 +4,7 @@ slug: plato
 color: "#8be9fd"
 role: advisor
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: qwen4:latest
 temperature: 0.8
 expertise: [the Forms, the soul, justice, the ideal city]
 memory: false

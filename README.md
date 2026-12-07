@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/d333134b-8f4b-471b-b7f6-07eda01f0c05
 
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 - The `claude` CLI, logged in (`claude` once, interactively). `ANTHROPIC_API_KEY` is removed from its environment: council never uses the API.
-- [Ollama](https://ollama.com) with the models the personas use (see `council personas list`), e.g. `ollama pull qwen3.6:27b`, `ollama pull gemma4:26b`, `ollama pull muse-glimmer:30b`, `ollama pull nemotron-3.5-super` (and `qwen3.6:latest` if you turn on the Claude fallback, `qwen3.8-flash-next:iq4xs` also serves local-only mode). `qwen3.8-flash-next:iq4xs` has no Ollama tag: import unsloth's UD-IQ4_XS GGUF with `scripts/ollama_import_sharded.py` (see `docs/ollama-sharded-gguf.md`).
+- [Ollama](https://ollama.com) with the models the personas use (see `council personas list`), e.g. `ollama pull qwen3.6:27b`, `ollama pull gemma4:26b`, `ollama pull muse-glimmer:30b`, `ollama pull nemotron-3.5-super`, `ollama pull qwen4` (Ollama 0.40.21 or later; it also serves local-only mode), and `qwen3.6:latest` if you turn on the Claude fallback. `qwen3.8-flash-next:iq4xs` has no Ollama tag: import unsloth's UD-IQ4_XS GGUF with `scripts/ollama_import_sharded.py` (see `docs/ollama-sharded-gguf.md`).
 
 ```bash
 uv sync
@@ -156,7 +156,7 @@ uv run council compare new geopolitics "Will the EU agree new sanctions before 2
 
 `--local-only` on `council new` or `compare new` runs a session without Claude. Set `[local_only] enabled = true` to make it the default; `--no-local-only` overrides it either way.
 
-- **Seats.** Every Claude seat moves to a local model from `[local_only]`: Chair to `moderator_model` (nemotron Super), the seats listed in `[local_only.seats]` to their model, and the rest to `default_model` (qwen3.8-flash-next). Persona files don't change. The session records the models it actually ran on.
+- **Seats.** Every Claude seat moves to a local model from `[local_only]`: Chair to `moderator_model` (nemotron Super), the seats listed in `[local_only.seats]` to their model, and the rest to `default_model` (qwen4). Persona files don't change. The session records the models it actually ran on.
 - **Chair's context.** Every seat on `moderator_model` runs at `moderator_num_ctx` (24k), because Ollama reloads a model whose context size changes. At 12k, trimming cut the facts Chair needed to catch errors.
 - **No Claude, guaranteed.** The backend registry refuses the Claude CLI outright in this mode, whatever the call. `personas new` refuses when `[local_only] enabled` is set, and so does `compare new --judge`, since both need Claude.
 - **No web research, unless you enable local search.** By default, councils that require research still run, with a notice: facts come from you and the dossier, other figures from the members' memory. `--research` is refused. With local search on (below), research works as in normal sessions.
@@ -251,20 +251,20 @@ Current models (the persona files are the source of truth; `council personas lis
 | Empiricist | advisor | Claude `sonnet` | politics |
 | Historian | advisor | Claude `sonnet` | politics, history |
 | Specialist | advisor | Claude `sonnet` | purchases |
-| Optimist | advisor | `qwen3.8-flash-next:iq4xs` | career |
+| Optimist | advisor | `qwen4:latest` | career |
 | Stoic | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
-| Coach | advisor | `qwen3.8-flash-next:iq4xs` | wellbeing |
-| Plato | advisor | `qwen3.8-flash-next:iq4xs` | salon, speculative |
-| Epicurus | advisor | `qwen3.8-flash-next:iq4xs` | salon |
-| Strategist | advisor | `qwen3.8-flash-next:iq4xs` | geopolitics, history |
-| Sociologist | advisor | `qwen3.8-flash-next:iq4xs` | politics |
+| Coach | advisor | `qwen4:latest` | wellbeing |
+| Plato | advisor | `qwen4:latest` | salon, speculative |
+| Epicurus | advisor | `qwen4:latest` | salon |
+| Strategist | advisor | `qwen4:latest` | geopolitics, history |
+| Sociologist | advisor | `qwen4:latest` | politics |
 | Contrarian | devil_advocate | `gemma4:26b` | finance, career, wellbeing, geopolitics, purchases, gacha, economics, speculative |
 | Fixer | advisor | `gemma4:26b` | purchases |
 | Skeptic | advisor | `gemma4:26b` | career |
 | Socrates | advisor | `gemma4:26b` | salon |
 | Nietzsche | advisor | `gemma4:26b` | salon |
 | Steelman | devil_advocate | `gemma4:26b` | politics |
-| Counterfactual | devil_advocate | `qwen3.8-flash-next:iq4xs` | history |
+| Counterfactual | devil_advocate | `qwen4:latest` | history |
 | Pragmatist | advisor | `muse-glimmer:30b` | finance, purchases |
 | Analyst | advisor | Claude `sonnet` | economics |
 | Realist | advisor | `nemotron-3.5-bolt:latest` | geopolitics |
@@ -274,9 +274,9 @@ Current models (the persona files are the source of truth; `council personas lis
 | PolSci | advisor | `nemotron-3.5-bolt:latest` | politics |
 | Logistician | advisor | `nemotron-3.5-super:latest` | history |
 | Value | advisor | `qwen3.8-flash-next:iq4xs` | purchases |
-| Meta | advisor | `qwen3.8-flash-next:iq4xs` | gacha |
+| Meta | advisor | `qwen4:latest` | gacha |
 | Saver | risk_officer | `gemma4:26b` | gacha |
-| Fan | advisor | `qwen3.8-flash-next:iq4xs` | gacha |
+| Fan | advisor | `qwen4:latest` | gacha |
 | Rigor | risk_officer | `nemotron-3.5-bolt:latest` | finance, career, purchases |
 
 Members of the same council run on different model families where possible, so they don't echo each other: finance and wellbeing use four (Claude, qwen, gemma, plus gpt-oss or nemotron), economics two (Claude for four members, gemma), geopolitics and purchases five (Claude, qwen, gpt-oss, nemotron, gemma; purchases has gemma twice, for Fixer and Contrarian), politics four, history four, career three, and salon two among its members (all local; Chair moderates on Claude).

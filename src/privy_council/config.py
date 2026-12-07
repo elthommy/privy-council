@@ -205,7 +205,7 @@ class LocalOnlyConfig(_Section):
     """Local-only mode (M15): every Claude seat runs on a local Ollama model instead."""
 
     enabled: bool = False  # the default for `council new` / `compare new`
-    default_model: str = Field(default="qwen3.8-flash-next:iq4xs", min_length=1)
+    default_model: str = Field(default="qwen4:latest", min_length=1)
     moderator_model: str = Field(default="nemotron-3.5-super:latest", min_length=1)
     # Applies to every seat on moderator_model: Ollama reloads a model whose num_ctx
     # changes, and Super is 90 GB. At 12k the trim cut facts the Chair needed (M15 bench).

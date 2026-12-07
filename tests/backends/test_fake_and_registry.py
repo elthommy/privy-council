@@ -94,6 +94,7 @@ def test_required_models_include_fallback(tmp_path: Path, personas: dict[str, Pe
         "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",
+        "qwen4:latest",
     }
     on = BackendRegistry(_settings(tmp_path, True))
     assert on.required_ollama_models(personas.values()) == local | {"qwen3:4b"}

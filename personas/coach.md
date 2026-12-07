@@ -4,7 +4,7 @@ slug: coach
 color: "#ff9e64"
 role: advisor
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: qwen4:latest
 temperature: 0.7
 expertise: [habits, behavior design, goal setting, accountability]
 memory: false

@@ -2,8 +2,9 @@
 
 All notable changes, by milestone. Dates are when each milestone was built.
 
-## Unreleased (2026-10-25 – 2026-12-06)
+## Unreleased (2026-10-25 – 2026-12-07)
 
+- **Nine local seats move to qwen4** (`qwen4:latest`, Qwen4-35B-A3B, needs Ollama 0.40.21): Strategist, Meta, Coach, Counterfactual, Fan, Sociologist, Plato, Epicurus and Optimist, from qwen3.8-flash-next. On the same 57 seat prompts it was as good or better and about twice as fast. It fixes its own flagged drafts, so it gets `repair = true`: that strips Meta's occasional `<meta>...</meta>` wrapper. Stoic and Value stay on qwen3.8-flash-next (qwen4 slipped on the user's details there), as does local-only Analyst. Local-only mode's default model is now qwen4. It doesn't take the economics seats (it kept its estimate after conceding an error) nor the Discord local Chair (it caught fewer errors than qwen3.6, more slowly).
 - **Dates are no longer flagged as figures in the wrong unit**: a month after a number ("10 Jun" in the facts, "10 June" in a turn) was read as a unit, so a member writing a date the facts spell differently got a false "wrong unit" flag. Month names and their abbreviations, in English and French, are never units now.
 - **Chair runs on Claude Opus** (was Sonnet, with Opus for the synthesis only). In replays of six saved sessions, Opus framed forecast questions more sharply and its round updates caught more real slips (misread sources, a user's words misquoted, numbers that contradict each other in one message) with fewer false flags on members' own estimates. Each update takes about 20 s longer. `scripts/replay_opening.py` and `scripts/replay_moderation.py` can now replay on Claude models (`claude:opus`, `--model opus`).
 - **Local-only mode's default model is now qwen3.8-flash-next** (was gpt-oss:120b): the Claude seats with no model of their own in `[local_only.seats]` (Compounder, Historian, Insider, Physicist, AI-Risk) run on it.

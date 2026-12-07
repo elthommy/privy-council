@@ -4,7 +4,7 @@ slug: optimist
 color: "#d19a66"
 role: advisor
 backend: ollama
-model: qwen3.8-flash-next:iq4xs
+model: qwen4:latest
 temperature: 0.7
 expertise: [AI capabilities, technology adoption, new roles and skills]
 memory: true
