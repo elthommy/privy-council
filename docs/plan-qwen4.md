@@ -1,8 +1,8 @@
 # Plan: can `qwen4` take the qwen3.8-flash-next seats?
 
 Status: planned 2026-12-06; phases 0-5 done 2026-12-07 (seat switch approved and
-committed `e579dae`); phase 6: gacha and salon passed the same evening. **Next:
-history** (Strategist, Counterfactual; Logistician on Super, ~20-30 min GPU).
+committed `e579dae`); phase 6 (gacha, salon, history) passed the same evening.
+**Plan done.** QF keeps Stoic, Value and the local-only Analyst, so it stays installed.
 
 ## Phase 6 results (2026-12-07, 20:39-20:50, ~20 Claude calls)
 
@@ -13,6 +13,7 @@ flag).
 | Council, qwen4 seats | Result |
 |---|---|
 | gacha: Meta, Fan | Pass, no echo between them: Meta weighed the roster gap, then updated on the 4★ healer the Chair raised; Fan argued the first rerun. Slips: Fan "almost certainly guarantee her with 70 pulls" (110 needed), then in its correction miscounted the budget and cited a fact for the user's own figure; Meta's update said Baizhi lowers the urgency, then that she doesn't. Meta, Fan and Saver (gemma4) all leaned on per-patch income closing the gap, which comes after the banner ends: shared across both families, so not a qwen4 echo. The Chair corrected each one. |
+| history: Strategist, Counterfactual (20:57-21:05) | Pass. qwen4 turns 23-31 s (Logistician on Super 65-105 s); no load problem beside Super. Distinct roles: Strategist dissented (1204 as root cause, "fatal wound, not fatal blow"), Counterfactual attacked the council's "survived 249 years" logic. Both leaned on one overreach, 1204 opening the Anatolian vacuum the Ottomans rose in (Counterfactual cited Strategist's point); the Chair challenged both and both retracted cleanly (Counterfactual brought in Köse Dağ against itself). Strategist slips: an unsourced "demographic hemorrhage" (retracted) and "1204 created the Latin-Orthodox schism" (it hardened it). Same pattern as QF's history check: overreach, then a clean correction. |
 | salon: Plato, Epicurus | Pass. Distinct voices and arguments: Plato from the Form of the Good (and conceded the solitary life is incomplete), Epicurus from ataraxia and friendship, rejecting "becoming more" as a limitless desire. No echo, no invented specifics. |
 
 
@@ -213,3 +214,43 @@ qwen3.8-flash-next:iq4xs` frees 93.7 GB. Ask the user first.
 
 Phases 1-4: about 65 min of GPU, 0 Claude calls, with a stop point between each
 bench file and each phase. Phase 6: about 20-30 min per council.
+
+## Follow-up: the document reader's User-Agent (to decide)
+
+Seen in the phase 6 history check: the Chair asked to read
+`https://wikipedia.com/wiki/4th_Crusade`; the reader followed the redirect to
+`www.wikipedia.org` and got HTTP 403, "Please respect our robot policy"
+(https://w.wiki/4wJS). The debate went on without the page.
+
+What is known (2026-12-07, a few requests, no GPU, no Claude):
+
+- curl with the reader's exact User-Agent (`privy-council-document-reader/1.0`) and
+  `Accept` header follows the chain to `en.wikipedia.org` and gets 200.
+- httpx with the same two headers gets 403 on both `www.` and `en.wikipedia.org`. So
+  the User-Agent string alone doesn't explain it: Wikimedia's bot filter tells the
+  httpx client apart (other default headers, or the TLS fingerprint).
+- sec.gov already refuses the generic name (it wants a company name and a contact
+  e-mail); skipped on 2026-11-16 and listed in `[research.documents]
+  unreadable_domains`.
+
+Options for the user:
+
+1. **Keep the generic name**, add `wikipedia.org` to `unreadable_domains`: the Chair
+   searches instead of reading. No change to the security model.
+2. **A descriptive User-Agent naming the public repo** as the contact, as Wikimedia's
+   User-Agent policy asks, e.g.
+   `privy-council-document-reader/1.0 (+https://github.com/elthommy/privy-council)`.
+   No private data, but every site the reader fetches sees the project; the security
+   model's "a generic User-Agent" line changes with it. It may not be enough, given
+   that httpx got 403 where curl didn't.
+3. **Wikimedia's REST API** for Wikipedia pages (`/api/rest_v1/page/html/<title>`),
+   the route the robot policy points automated clients to: a per-site code path in
+   `search/fetch.py`, still through the URL guard.
+4. **A contact e-mail** in `config.local.toml` only (never committed): would also
+   unblock sec.gov. The e-mail (or an alias) is the user's to give.
+
+Before deciding: a test, with the user's approval, since it identifies the project
+to those sites: a few requests through `search/fetch.py` with each candidate
+User-Agent (and option 3's API URL) against `en.wikipedia.org` and `sec.gov`. Record
+the choice in `CLAUDE.md`'s security model if the User-Agent changes, and in
+`docs/plan-m17-m22.md` decision 2.
