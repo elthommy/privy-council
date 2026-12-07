@@ -1,8 +1,20 @@
 # Plan: can `qwen4` take the qwen3.8-flash-next seats?
 
-Status: planned 2026-12-06; first look and phases 0-3 (plus the repair bench) done
-by 2026-12-07 20:00. **Next: phase 5, waiting for the user's approval of the seat
-table below**; then phase 6 (live checks).
+Status: planned 2026-12-06; phases 0-5 done 2026-12-07 (seat switch approved and
+committed `e579dae`); phase 6: gacha and salon passed the same evening. **Next:
+history** (Strategist, Counterfactual; Logistician on Super, ~20-30 min GPU).
+
+## Phase 6 results (2026-12-07, 20:39-20:50, ~20 Claude calls)
+
+2-round sessions, made-up questions, memory off, scratch roots, turns read by hand.
+qwen4 turns took 20-32 s; no load problem with gemma4; no repair fired (no repairable
+flag).
+
+| Council, qwen4 seats | Result |
+|---|---|
+| gacha: Meta, Fan | Pass, no echo between them: Meta weighed the roster gap, then updated on the 4★ healer the Chair raised; Fan argued the first rerun. Slips: Fan "almost certainly guarantee her with 70 pulls" (110 needed), then in its correction miscounted the budget and cited a fact for the user's own figure; Meta's update said Baizhi lowers the urgency, then that she doesn't. Meta, Fan and Saver (gemma4) all leaned on per-patch income closing the gap, which comes after the banner ends: shared across both families, so not a qwen4 echo. The Chair corrected each one. |
+| salon: Plato, Epicurus | Pass. Distinct voices and arguments: Plato from the Form of the Good (and conceded the solitary life is incomplete), Epicurus from ataraxia and friendship, rejecting "becoming more" as a limitless desire. No echo, no invented specifics. |
+
 
 ## Phase 5: seat table (2026-12-07)
 
