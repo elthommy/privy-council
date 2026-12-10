@@ -64,6 +64,7 @@ from privy_council.engine.notices import (
     NOTICE_ENDED_EARLY,
     NOTICE_LANGUAGE,
     NOTICE_LATE_FACTS,
+    NOTICE_LATE_FACTS_AHEAD,
     NOTICE_LOCAL_ONLY,
     NOTICE_LOCAL_ONLY_SEARCH,
     NOTICE_MODERATOR_FALLBACK,
@@ -882,7 +883,8 @@ class DebateEngine(DocumentFlow, MemoryFlow, RosterFlow, ReviewFlow, DossierFlow
             rt.phase, rt.stop_reason, rt.early_stop = Phase.SYNTHESIS, reason, not last_round
             rt.pending = [] if last_round else turns
             notice = NOTICE_ENDED if last_round else NOTICE_ENDED_EARLY
-            self._notice(notice.format(reason=reason.rstrip(" .")))  # the line adds its own
+            # The line adds its own full stop.
+            self._notice(notice.format(reason=reason.rstrip(" ."), late=self._late_facts_ahead()))
             return planned
         rt.pending = turns
         self._notice(NOTICE_NEXT.format(speakers=self._speaker_list(turns)))
@@ -1016,13 +1018,24 @@ class DebateEngine(DocumentFlow, MemoryFlow, RosterFlow, ReviewFlow, DossierFlow
         if review.pending:
             self._emit(MemoryProposed(facts=review.facts, rewrite=review.rewrite))
 
+    def _late_facts_ahead(self) -> str:
+        """Return the clause naming who /close gives a last turn on late facts, if anyone."""
+        turns = self._due_late_facts_turns()
+        if not turns:
+            return ""
+        return NOTICE_LATE_FACTS_AHEAD.format(speakers=self._speaker_list(turns))
+
+    def _due_late_facts_turns(self) -> list[PendingTurn]:
+        """Return the late-facts turns of members who aren't sitting out."""
+        out = self._sitting_out()
+        return [t for t in self._late_facts_turns() if t.speaker not in out]
+
     async def _run_late_facts(self) -> None:
         """Run the last turns of members whose estimate predates the newest facts.
 
         A retried synthesis skips those who had theirs: they spoke after the facts.
         """
-        out = self._sitting_out()
-        turns = [t for t in self._late_facts_turns() if t.speaker not in out]
+        turns = self._due_late_facts_turns()
         if not turns:
             return
         self._notice(NOTICE_LATE_FACTS.format(speakers=self._speaker_list(turns)))

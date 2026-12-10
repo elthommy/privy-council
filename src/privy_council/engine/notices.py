@@ -10,6 +10,8 @@ NOTICE_LANGUAGE_LOCKED = "The debate language ({name}) can't change once members
 NOTICE_LANGUAGE_USAGE = "usage: /lang en | fr"
 NOTICE_CUT_OFF = "{nick} was cut off (hit the output cap)"
 NOTICE_NO_ANSWER = "{nick} couldn't answer: {error}"
+# Appended to the end-of-debate lines: /close runs these turns before the synthesis.
+NOTICE_LATE_FACTS_AHEAD = " (after a last turn on late facts for {speakers})"
 NOTICE_LATE_FACTS = (
     "Facts arrived after the last turn of {speakers}: a final turn each before the synthesis"
 )
@@ -21,11 +23,14 @@ NOTICE_OPENING_FAILED = "Opening failed ({error}); continuing without it"
 NOTICE_MODERATOR_PROBLEM = "Moderator reply rejected, retrying: {problem}"
 NOTICE_MODERATOR_FALLBACK = "Moderator failed twice; falling back to round-robin turns"
 NOTICE_NEXT = "Next round: {speakers}. /step to continue, /close to wrap up"
-NOTICE_ENDED = "Debate ended: {reason}. /step or /close for the synthesis, /more N adds rounds"
+NOTICE_ENDED = (
+    "Debate ended: {reason}. /step or /close for the synthesis{late}, /more N adds rounds"
+)
 NOTICE_REACHED_MAX = "max rounds reached"
 NOTICE_REASON_MODERATOR = "the moderator ended the debate"  # a stop with no reason given
 NOTICE_ENDED_EARLY = (
-    "Debate stopped early: {reason}. /close for the synthesis, or /step or /run N to keep debating"
+    "Debate stopped early: {reason}. /close for the synthesis{late}, "
+    "or /step or /run N to keep debating"
 )
 NOTICE_REASON_LOOPING = "no new arguments in the last {count} rounds"
 NOTICE_REASON_SETTLED = "the remaining disagreements wouldn't change the decision"

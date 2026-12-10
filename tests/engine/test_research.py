@@ -436,6 +436,31 @@ async def test_members_get_a_last_turn_on_facts_that_came_after_their_estimate(
     assert len(h.engine.meta.runtime.estimates["pragmatist"]) == 2
 
 
+async def test_an_early_stop_names_who_gets_a_last_turn_on_late_facts(
+    tmp_path: Path, personas: dict[str, Persona]
+) -> None:
+    floor = [("rigor", "go"), ("contrarian", "go")]
+    base = responder(
+        [decision(floor), decision(floor), decision(floor, stop=True, reason="agreed")]
+    )
+
+    def respond(req: CompletionRequest) -> Reply:
+        """Give every member turn an estimate line."""
+        return "Same view.\n**Estimate:** 12% (7-20%)" if req.tag.purpose == "turn" else base(req)
+
+    protocol = ProtocolSettings(estimate="probability")
+    h = Harness(tmp_path, personas, respond, protocol=protocol)
+    for _ in range(3):  # opening, blind round, round 2
+        await h.engine.step()
+    await h.engine.research("the closing price")
+    await h.engine.step()  # round 3: Rigor speaks after the facts, the others don't
+    assert h.phase() is Phase.SYNTHESIS
+    assert h.texts("system")[-1] == (
+        "Debate stopped early: agreed. /close for the synthesis (after a last turn on late "
+        "facts for Compounder, Pragmatist), or /step or /run N to keep debating"
+    )
+
+
 async def test_late_facts_turns_can_be_turned_off(
     tmp_path: Path, personas: dict[str, Persona]
 ) -> None:
