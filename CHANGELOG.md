@@ -2,8 +2,10 @@
 
 All notable changes, by milestone. Dates are when each milestone was built.
 
-## Unreleased (2026-10-25 – 2026-12-10)
+## Unreleased (2026-10-25 – 2026-12-17)
 
+- **The Chair's opening no longer doubts what you say about yourself**: "My search didn't confirm that..." is now only for a public event your question reports. A local Chair used it on the people named in a question and on its own search results, then asked you for the source.
+- **In the `speculative` council, the opening gives each member its own angle**, so round 1 answers overlap less. The council's brief asked for it, but nothing told the Chair to write the angles where the members read them before round 1.
 - **The end-of-debate line says who speaks before the synthesis**: when the debate stops early or ends, and some members gave their estimate before the newest facts, the line now reads "/close for the synthesis (after a last turn on late facts for Macro)". Before, `/close` started that turn without warning, which looked like the debate going on after the close.
 - **Nine local seats move to qwen4** (`qwen4:latest`, Qwen4-35B-A3B, needs Ollama 0.40.21): Strategist, Meta, Coach, Counterfactual, Fan, Sociologist, Plato, Epicurus and Optimist, from qwen3.8-flash-next. On the same 57 seat prompts it was as good or better and about twice as fast. It fixes its own flagged drafts, so it gets `repair = true`: that strips Meta's occasional `<meta>...</meta>` wrapper. Stoic and Value stay on qwen3.8-flash-next (qwen4 slipped on the user's details there), as does local-only Analyst. Local-only mode's default model is now qwen4. It doesn't take the economics seats (it kept its estimate after conceding an error) nor the Discord local Chair (it caught fewer errors than qwen3.6, more slowly).
 - **Dates are no longer flagged as figures in the wrong unit**: a month after a number ("10 Jun" in the facts, "10 June" in a turn) was read as a unit, so a member writing a date the facts spell differently got a false "wrong unit" flag. Month names and their abbreviations, in English and French, are never units now.

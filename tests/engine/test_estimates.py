@@ -204,6 +204,14 @@ def test_the_opening_asks_about_terms_only_in_a_forecast() -> None:
     assert f"ask {prompts.OPENING_TERMS_PEOPLE} which reading" in shared
 
 
+def test_the_opening_doubts_only_a_public_event_the_question_reports() -> None:
+    task = prompts.opening_task(date(2026, 1, 2), 4, forecast=False, user="Ana", question="x")
+    rule = task[task.index("4. ") : task.index("Don't answer the question")]
+    assert rule.index("skip this item") < rule.index("My search didn't confirm")
+    assert "Never use it for the user's own situation" in rule
+    assert "something only your facts say" in rule
+
+
 async def test_a_moved_estimate_is_progress(tmp_path: Path, personas: dict[str, Persona]) -> None:
     h = harness(tmp_path, personas)
     assert not h.engine._estimates_moved()

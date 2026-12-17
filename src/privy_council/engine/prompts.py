@@ -15,7 +15,7 @@ from privy_council.models.session import DebateState, Message
 from privy_council.models.vote import Vote
 from privy_council.util.language import Language
 
-PROMPTS_VERSION = "82"
+PROMPTS_VERSION = "83"
 
 # Backends that accept a single user turn (the claude CLI on stdin) flatten a
 # multi-message conversation with these labels.
@@ -251,6 +251,9 @@ STATE_SIDE = "{nick}: {stance}"
 # Today's date and the round count: a local Chair told the members "you have one
 # round" and called a six-month window "18 months" (2026-11-19), and three of them
 # repeated it.
+# Item 4 is for a public event the question reports. In test sessions (2026-12-17) the
+# local Chair asked for the source of one of its own facts, and "didn't confirm" that the
+# people named in a question exist; Opus did it to a detail of the asker's own situation.
 OPENING_TASK = """\
 Today is {today}. The debate has up to {rounds} rounds: in round 1 every member \
 answers independently, then they challenge each other.
@@ -260,7 +263,11 @@ answers independently, then they challenge each other.
 Keep the question's own words for its conditions and how they combine.
 2. List the 2-4 key sub-questions.
 3. Say what a good answer must cover.
-4. Only if the question states that something happened and no fact confirms it, write: \
+4. Usually there is nothing to write here: skip this item, without saying so, unless \
+the question itself reports a public event (news, markets, a law, a company's \
+announcement) that no fact confirms. Never use it for the user's own situation (their \
+job, employer, home, money, plans, the people they name): take that as true. Never use \
+it for something only your facts say: the user didn't claim it. When it does apply, write: \
 "My search didn't confirm that [event]; my newest fact on it is dated [date], so it may \
 be more recent. I take it as stated: when did it happen, and where did you read it?" \
 (leave out "when" if the question says it, as in "today"). An \

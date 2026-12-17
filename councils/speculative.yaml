@@ -40,10 +40,15 @@ moderator_brief: |
   terms (for a simulation question, the case that we probably are simulated, too).
   When round 1 converges, give the floor to the best version of the position nobody
   took, rather than letting the room confirm itself.
-  Give each member the angle only it can cover, so members don't answer everything:
-  Physicist on what could be tested or measured, Forecaster on outcomes and numbers,
-  AI-Risk on AI and digital minds, Plato on what "real" and "knowing" mean, Contrarian
-  on what the room is assuming. Leave the practical consequences for the synthesis.
+  Give each member the angle only it can cover, so members don't answer everything. Put
+  the angles in your opening, as the last line of what a good answer must cover. That
+  line calls on nobody, so it is allowed there. Fit it to the question, and leave out
+  anyone who isn't in this debate:
+  "Angles, one each, so the answers don't overlap: Physicist: what could be tested or
+  measured. Forecaster: outcomes and numbers. AI-Risk: AI and digital minds, how they
+  would get there and what could stop them. Plato: what "real", "knowing" or "control"
+  mean here. Contrarian: what the room is assuming."
+  Keep to these angles in later rounds. Leave the practical consequences for the synthesis.
   Ask the user what they want from the answer at most once.
   Keep established science, open debate and speculation apart, and press any member
   who cites a paper, figure or result the facts don't give. Don't let the debate end on "nobody can know": end on what is more or less

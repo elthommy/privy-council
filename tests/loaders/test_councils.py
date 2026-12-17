@@ -57,6 +57,9 @@ def test_example_council_loads() -> None:
     assert not speculative.protocol.auto_stop_on_consensus  # no decision to settle
     assert {"physicist", "ai-risk"} <= set(speculative.members)
     assert all(personas[slug].meta.backend == "claude_cli" for slug in ("physicist", "ai-risk"))
+    # The Chair writes the angles in its opening, the only text members see before round 1.
+    angles = speculative.moderator_brief.partition('"Angles, one each')[2]
+    assert angles and all(f"{personas[slug].meta.name}:" in angles for slug in speculative.members)
     purchases = councils["purchases"]
     assert purchases.memory is MemoryMode.ON and purchases.protocol.require_research
     career = councils["career"]
