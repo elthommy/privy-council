@@ -267,7 +267,7 @@ Current models (the persona files are the source of truth; `council personas lis
 | Counterfactual | devil_advocate | `qwen4:latest` | history |
 | Pragmatist | advisor | `muse-glimmer:30b` | finance, purchases |
 | Analyst | advisor | Claude `sonnet` | economics |
-| Realist | advisor | `nemotron-3.5-bolt:latest` | geopolitics |
+| Realist | advisor | `qwen4:latest` | geopolitics |
 | Vitality | advisor | `nemotron-3.5-bolt:latest` | wellbeing |
 | Economist | advisor | `nemotron-3.5-bolt:latest` | geopolitics |
 | Macro | advisor | Claude `sonnet` | economics |

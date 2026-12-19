@@ -2,8 +2,9 @@
 
 All notable changes, by milestone. Dates are when each milestone was built.
 
-## Unreleased (2026-10-25 – 2026-12-17)
+## Unreleased (2026-10-25 – 2026-12-19)
 
+- **Realist (geopolitics) moves from nemotron-3.5-bolt to qwen4**: on seven replayed turns, three runs each, its first estimates were closer to the other members', and it lowered a challenged estimate every time, where Bolt sometimes kept it. Its answers are about twice as long.
 - **The Chair's opening no longer doubts what you say about yourself**: "My search didn't confirm that..." is now only for a public event your question reports. A local Chair used it on the people named in a question and on its own search results, then asked you for the source.
 - **In the `speculative` council, the opening gives each member its own angle**, so round 1 answers overlap less. The council's brief asked for it, but nothing told the Chair to write the angles where the members read them before round 1.
 - **The end-of-debate line says who speaks before the synthesis**: when the debate stops early or ends, and some members gave their estimate before the newest facts, the line now reads "/close for the synthesis (after a last turn on late facts for Macro)". Before, `/close` started that turn without warning, which looked like the debate going on after the close.

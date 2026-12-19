@@ -49,6 +49,7 @@ think = false   # thinks by default
 # Epicurus and Optimist (from qwen3.8-flash-next: as good or better on its 57 seat
 # prompts, ~2x faster) and the local-only default. Stoic and Value stayed (slips on the
 # user's details); it keeps its estimate after conceding an error (economics stays Sonnet).
+# Realist followed on 2026-12-19 (from Bolt).
 [ollama.models."qwen4:latest"]
 repair = true   # repair bench 2026-12-07: 13/13 fixed (Meta's <meta> wrapper among them)
 num_ctx = 12288
