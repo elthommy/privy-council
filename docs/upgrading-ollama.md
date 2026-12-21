@@ -15,7 +15,7 @@ unloads every model as it goes: don't run it during a session.
      --out data/bench/runs/load-gate-upgrade.jsonl --runs 3 \
      --primer qwen3.8-flash-next:iq4xs \
      --models nemotron-3.5-bolt:latest+nodraft gemma4:26b qwen3.6:27b qwen3.6:latest \
-              nemotron-3.5-super:latest muse-glimmer:30b qwen4:latest
+              nemotron-3.5-super:latest qwen4:latest mistral-5-nano:latest
    # then qwen3.8-flash-next itself, loaded after gemma4 (the default primer)
    uv run python -u scripts/load_gate.py \
      --prompts-from data/bench/runs/m18-vouch.jsonl \
@@ -23,7 +23,7 @@ unloads every model as it goes: don't run it during a session.
      --models qwen3.8-flash-next:iq4xs
    ```
 
-   About 45 min with `--runs 3` (muse takes ~5 min a turn); `--runs 2` takes ~20 min.
+   About 45 min with `--runs 3` (Super takes ~2 min a turn); `--runs 2` takes ~20 min.
    `qwen3.6:latest` is the Discord local Chair and Super the local-only Chair: neither
    holds a persona seat, but both must still load.
 
@@ -46,6 +46,8 @@ Notes:
 - `+nodraft` tests Bolt without its draft model, as `config.toml` runs it
   (`draft_num_predict = 0`). The script doesn't read that option: without the suffix
   Bolt fails the gate.
+- `mistral-5-nano` always thinks, and the saved prompts cap a turn at 1500 tokens: a run that
+  stops on `length` with an empty answer is that cap, not a load failure (its personas use 4000).
 - If another model's seat changes, update the lists above.
 - To test a version without installing it, run its server on another port and add
   `--url http://localhost:PORT --log ITS_LOG_FILE`.

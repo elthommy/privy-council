@@ -49,11 +49,22 @@ think = false   # thinks by default
 # Epicurus and Optimist (from qwen3.8-flash-next: as good or better on its 57 seat
 # prompts, ~2x faster) and the local-only default. Stoic and Value stayed (slips on the
 # user's details); it keeps its estimate after conceding an error (economics stays Sonnet).
-# Realist followed on 2026-12-19 (from Bolt).
+# Realist followed on 2026-12-19 (from Bolt); Strategist and Meta left for mistral-5-nano
+# on 2026-12-21.
 [ollama.models."qwen4:latest"]
 repair = true   # repair bench 2026-12-07: 13/13 fixed (Meta's <meta> wrapper among them)
 num_ctx = 12288
 think = false   # thinks by default
+
+# mistral-5-nano: Mistral, 95B MoE (6.7B active), Q4_K_M 53 GB, mostly in RAM, ~10 GB of
+# VRAM; ~28 tok/s, 25-120 s turns; needs Ollama 0.40.25. Strategist, Meta (from qwen4: two
+# seats of one council shared that model) and Pragmatist (from muse-glimmer: ~3x faster)
+# since 2026-12-21. Thinking can't be turned off (false still thinks), only kept low, and
+# it counts toward the output cap: its personas set max_output_tokens = 4000. num_ctx is
+# larger than the others' so that cap doesn't shrink the prompt. No repair yet: not benched.
+[ollama.models."mistral-5-nano:latest"]
+num_ctx = 14848
+think = "low"
 
 # qwen3.6: 36B MoE (~3B active); runs ~64% CPU / 36% GPU at ~40 tok/s on 12 GB VRAM.
 # Now the Claude fallback only.
@@ -76,7 +87,7 @@ think = false   # thinks by default; on, the draft eats the 1500-token cap (empt
 
 # Third families (2026-10-18), chosen with scripts/replay_turn.py: in replayed turns
 # they broke the qwen personas' echo (same arguments, same key assumption) and
-# kept their own role. Pragmatist ran on gpt-oss:120b (now muse-glimmer), Vitality on nemotron.
+# kept their own role. Pragmatist ran on gpt-oss:120b (now mistral-5-nano), Vitality on nemotron.
 # Realist moved from gpt-oss to Super after the M11 live check.
 # gpt-oss:120b: 117B MoE (~5B active), 65 GB, mostly in RAM; ~16 tok/s, 25-50 s
 # turns, ~60 s to load cold. Thinking can't be turned off, only kept low.
@@ -86,7 +97,7 @@ num_batch = 4096   # prefill 5x faster (54 -> 11 s on 8k tokens), same tok/s (sp
 think = "low"
 
 # muse-glimmer: Meta, dense ~30B, 18 GB, ~50/50 CPU/GPU; ~3-4 tok/s, 2-5 min turns,
-# ~17 s load. Pragmatist since 2026-10-30: the fewest invented figures in a 6-turn
+# ~17 s load. No seat since 2026-12-21. Pragmatist from 2026-10-30: the fewest invented figures in a 6-turn
 # bench against gpt-oss:120b, granite4.2, gemma4 (STATUS.md); Fan too (Skeptic 2026-11-06 to
 # 11-07, then Bolt). Fits in RAM beside Super.
 [ollama.models."muse-glimmer:30b"]

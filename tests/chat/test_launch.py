@@ -121,9 +121,9 @@ def test_gacha_council_loads(tmp_path: Path) -> None:
     assert gacha.members == ["meta", "saver", "fan", "contrarian"]
     assert gacha.protocol.require_research
     seats = {slug: sessions.personas[slug].meta.model for slug in gacha.members}
-    # Meta and Fan share one model (qwen4), Saver and Contrarian gemma4 (2026-11-30):
+    # Meta on mistral-5-nano (2026-12-21), Fan on qwen4, Saver and Contrarian on gemma4:
     # Meta and Saver on one model made the same pull-arithmetic error in a live check
-    assert len(set(seats.values())) == 2
+    assert len(set(seats.values())) == 3
     assert seats["meta"] != seats["saver"]
     assert all(sessions.personas[slug].meta.backend.value == "ollama" for slug in gacha.members)
 

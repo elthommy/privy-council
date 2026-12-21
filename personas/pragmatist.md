@@ -4,7 +4,8 @@ slug: pragmatist
 color: "#c678dd"
 role: advisor
 backend: ollama
-model: muse-glimmer:30b
+model: mistral-5-nano:latest
+max_output_tokens: 4000   # it always thinks, and that counts here: 1500 left empty answers
 temperature: 0.7
 expertise: [behavioral habits, simplicity, time and energy cost]
 memory: true

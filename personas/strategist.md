@@ -4,7 +4,8 @@ slug: strategist
 color: "#ff6e6e"
 role: advisor
 backend: ollama
-model: qwen4:latest
+model: mistral-5-nano:latest
+max_output_tokens: 4000   # it always thinks, and that counts here: 1500 left empty answers
 temperature: 0.7
 expertise: [military strategy, operations, force generation, attrition warfare, military history]
 memory: true

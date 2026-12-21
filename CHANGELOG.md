@@ -2,8 +2,9 @@
 
 All notable changes, by milestone. Dates are when each milestone was built.
 
-## Unreleased (2026-10-25 – 2026-12-19)
+## Unreleased (2026-10-25 – 2026-12-21)
 
+- **Strategist, Meta and Pragmatist move to mistral-5-nano** (`mistral-5-nano:latest`, 53 GB, needs Ollama 0.40.25), a new model family for the councils. Geopolitics, history and gacha no longer seat two members on qwen4, and Pragmatist answers in about a minute instead of 2 to 5 on muse-glimmer. On replayed turns it was careful with sources and conceded errors cleanly; answers are shorter, and take about twice as long as on qwen4. It always thinks, so these personas set `max_output_tokens: 4000`.
 - **Realist (geopolitics) moves from nemotron-3.5-bolt to qwen4**: on seven replayed turns, three runs each, its first estimates were closer to the other members', and it lowered a challenged estimate every time, where Bolt sometimes kept it. Its answers are about twice as long.
 - **The Chair's opening no longer doubts what you say about yourself**: "My search didn't confirm that..." is now only for a public event your question reports. A local Chair used it on the people named in a question and on its own search results, then asked you for the source.
 - **In the `speculative` council, the opening gives each member its own angle**, so round 1 answers overlap less. The council's brief asked for it, but nothing told the Chair to write the angles where the members read them before round 1.

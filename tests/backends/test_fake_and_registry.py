@@ -90,7 +90,7 @@ def test_fallback_only_when_enabled_and_exhausted(
 def test_required_models_include_fallback(tmp_path: Path, personas: dict[str, Persona]) -> None:
     local = {
         "gemma4:26b",
-        "muse-glimmer:30b",
+        "mistral-5-nano:latest",
         "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",

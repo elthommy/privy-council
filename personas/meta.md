@@ -4,7 +4,8 @@ slug: meta
 color: "#ff8fd8"
 role: advisor
 backend: ollama
-model: qwen4:latest
+model: mistral-5-nano:latest
+max_output_tokens: 4000   # it always thinks, and that counts here: 1500 left empty answers
 temperature: 0.7
 expertise: [character kits, team synergies, endgame content, power creep]
 memory: true

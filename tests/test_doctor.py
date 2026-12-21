@@ -22,7 +22,7 @@ def test_check_config_lists_required_models() -> None:
     assert health.ok
     assert models == {
         "gemma4:26b",
-        "muse-glimmer:30b",
+        "mistral-5-nano:latest",
         "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",
@@ -37,7 +37,7 @@ def test_check_config_local_only_lists_the_seat_map_models() -> None:
     assert models == {
         "qwen3.6:27b",
         "gemma4:26b",
-        "muse-glimmer:30b",
+        "mistral-5-nano:latest",
         "nemotron-3.5-super:latest",
         "nemotron-3.5-bolt:latest",
         "qwen3.8-flash-next:iq4xs",
