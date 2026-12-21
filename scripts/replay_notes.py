@@ -7,7 +7,8 @@ The persona's notes from that session's day and council are left out, as they
 were written by that very call.
 
     uv run python scripts/replay_notes.py SESSION_DIR --persona rigor --persona optimist \\
-        --models nemotron-3.5-super qwen3.6:27b --runs 3 [--flag "accepted|will not"]
+        --models nemotron-3.5-super qwen3.6:27b --runs 3 [--flag "accepted|will not"] \\
+        [--max-output 4000]
 
 A `=value` suffix on a model sets Ollama's `think` option, as in replay_turn.py.
 """
@@ -45,7 +46,9 @@ class _Captured(Exception):
 def _memory_copy(settings: Settings, council: str, day: str) -> MemoryStore:
     """Copy the memory dir, minus the bullets written on that session's day and council."""
     root = Path(tempfile.mkdtemp(prefix="council-notes-replay-"))
-    shutil.copytree(settings.data_dir / "memory", root, dirs_exist_ok=True)
+    source = settings.data_dir / "memory"
+    if source.exists():  # a scratch root may have no notes yet
+        shutil.copytree(source, root, dirs_exist_ok=True)
     stamp = f"- {day} ({council}):"
     for notes in root.glob("personas/*/notes.md"):
         kept = [line for line in notes.read_text().splitlines() if not line.startswith(stamp)]
@@ -105,6 +108,12 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=1, help="Answers per model and persona")
     parser.add_argument("--flag", default=None, help="Regex counted in each answer")
     parser.add_argument("--num-ctx", type=int, default=12288)
+    parser.add_argument(
+        "--max-output",
+        type=int,
+        default=NOTES_MAX_OUTPUT,
+        help="Output cap in tokens (default: the engine's); forced thinking counts toward it",
+    )
     parser.add_argument("--show-prompt", action="store_true", help="Print each prompt in full")
     parser.add_argument("--root", type=Path, default=None, help="Directory with config.toml")
     args = parser.parse_args()
@@ -117,7 +126,7 @@ def main() -> None:
     for raw in args.models:
         model, think = model_think(settings, raw)
         for slug, (system, user, temperature) in prompts.items():
-            request = (system, user, temperature, NOTES_MAX_OUTPUT)
+            request = (system, user, temperature, args.max_output)
             for n in range(1, args.runs + 1):
                 _report(
                     f"{model} [{slug}]",

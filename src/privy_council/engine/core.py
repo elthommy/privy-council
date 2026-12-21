@@ -20,7 +20,7 @@ from privy_council.backends.base import (
     CompletionResult,
     TextSink,
 )
-from privy_council.backends.registry import BackendRegistry
+from privy_council.backends.registry import BackendRegistry, Route
 from privy_council.config import Settings
 from privy_council.engine import context, prompts
 from privy_council.engine import facts as fact_tags
@@ -269,6 +269,20 @@ class EngineCore:
         """Return the persona's hard output cap, or the engine default."""
         return persona.meta.max_output_tokens or self.settings.engine.max_output_tokens
 
+    def _call_cap(self, persona: Persona, route: Route, max_output: int | None) -> int:
+        """Return one call's output cap: `max_output`, or the persona's own.
+
+        A local model that thinks spends the cap on its thinking first: the 400 tokens
+        of a notes call left mistral-5-nano's notes empty or cut (2026-12-21). It gets
+        at least the persona's cap, which the prompt budget already sets aside.
+        """
+        own = self._max_output(persona)
+        if max_output is None:
+            return own
+        opts = self.settings.ollama.models.get(route.model)
+        thinks = route.kind is BackendKind.OLLAMA and opts is not None and bool(opts.think)
+        return max(max_output, own) if thinks else max_output
+
     def _budget(self, persona: Persona) -> int:
         """Return the prompt token budget for the persona's current route."""
         route = self.registry.route(persona, self.claude_exhausted)
@@ -316,7 +330,7 @@ class EngineCore:
             messages=chat,
             model=route.model if route.fallback or model is None else model,
             temperature=persona.meta.temperature,
-            max_output_tokens=max_output or self._max_output(persona),
+            max_output_tokens=self._call_cap(persona, route, max_output),
             json_schema=json_schema,
             tools=tools or [],
             timeout_s=timeout_s,

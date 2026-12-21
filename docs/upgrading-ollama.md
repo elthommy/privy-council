@@ -5,8 +5,8 @@ A new Ollama version can stop a seated model from loading: 0.40.17 broke
 `scripts/load_gate.py` shows it beforehand. No Claude calls, 20-45 min of GPU. It
 unloads every model as it goes: don't run it during a session.
 
-1. **Before** the upgrade, get a reference (Ollama 0.40.24 was the last version used,
-   gated on 2026-12-18):
+1. **Before** the upgrade, get a reference (Ollama 0.40.25 was the last version used,
+   gated on 2026-12-21):
 
    ```bash
    # qwen3.8-flash-next takes the most RAM (93.7 GB), so the others load after it

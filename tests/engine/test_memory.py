@@ -12,6 +12,7 @@ from privy_council.backends.base import (
     CompletionRequest,
 )
 from privy_council.backends.fake import Reply
+from privy_council.memory.distill import NOTES_MAX_OUTPUT
 from privy_council.memory.store import MemoryStore
 from privy_council.models.council import MemoryMode
 from privy_council.models.persona import Persona
@@ -504,3 +505,21 @@ async def test_a_note_repeating_an_existing_one_is_not_saved_again(
     store = MemoryStore(h.settings.data_dir)
     assert store.read_private("rigor").count("argued about the PEA") == 1
     assert "Rigor had nothing new to remember" in notices(h)
+
+
+async def test_notes_leave_a_thinking_local_model_its_own_cap(
+    tmp_path: Path, personas: dict[str, Persona]
+) -> None:
+    own = {"max_output_tokens": 4000}
+    for slug in ("rigor", "contrarian", "compounder"):
+        persona = personas[slug]
+        meta = persona.meta.model_copy(update=own)
+        personas = {**personas, slug: persona.model_copy(update={"meta": meta})}
+    thinker, plain = personas["rigor"].meta.model, personas["contrarian"].meta.model
+    assert thinker and plain and thinker != plain
+    models = {thinker: {"think": "low"}, plain: {"think": False}}
+    h = Harness(tmp_path, personas, memory_responder(), config={"ollama": {"models": models}})
+    await closed_session(h)
+    caps = {r.tag.persona: r.max_output_tokens for r in h.requests() if r.tag.purpose == "memory"}
+    assert caps["rigor"] == 4000  # its thinking counts toward the cap
+    assert caps["contrarian"] == caps["compounder"] == NOTES_MAX_OUTPUT
