@@ -61,8 +61,9 @@ think = false   # thinks by default
 # seats of one council shared that model) and Pragmatist (from muse-glimmer: ~3x faster)
 # since 2026-12-21. Thinking can't be turned off (false still thinks), only kept low, and
 # it counts toward the output cap: its personas set max_output_tokens = 4000. num_ctx is
-# larger than the others' so that cap doesn't shrink the prompt. No repair yet: not benched.
+# larger than the others' so that cap doesn't shrink the prompt.
 [ollama.models."mistral-5-nano:latest"]
+repair = true   # repair bench 2026-12-21: 6/6 planted faults fixed
 num_ctx = 14848
 think = "low"
 
@@ -95,14 +96,6 @@ think = false   # thinks by default; on, the draft eats the 1500-token cap (empt
 num_ctx = 12288
 num_batch = 4096   # prefill 5x faster (54 -> 11 s on 8k tokens), same tok/s (spike 6)
 think = "low"
-
-# muse-glimmer: Meta, dense ~30B, 18 GB, ~50/50 CPU/GPU; ~3-4 tok/s, 2-5 min turns,
-# ~17 s load. No seat since 2026-12-21. Pragmatist from 2026-10-30: the fewest invented figures in a 6-turn
-# bench against gpt-oss:120b, granite4.2, gemma4 (STATUS.md); Fan too (Skeptic 2026-11-06 to
-# 11-07, then Bolt). Fits in RAM beside Super.
-[ollama.models."muse-glimmer:30b"]
-num_ctx = 12288
-think = false
 
 # nemotron-3.5-super: 120B hybrid MoE (~12B active), 90 GB, mostly in RAM; ~5-6 tok/s,
 # 1.5-5 min turns (prompt processing dominates). Replaced lightning.
