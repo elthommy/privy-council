@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from privy_council.engine.budget import (
@@ -94,7 +94,17 @@ def test_report_keeps_latest_quota(tmp_path: Path) -> None:
 
 def test_quota_warnings() -> None:
     q = QuotaSnapshot.from_event(QUOTA_EVENT)
-    [warning] = quota_warnings(q, threshold=0.8)
+    assert q.five_hour_resets_at is not None
+    before = q.five_hour_resets_at - timedelta(hours=1)
+    [warning] = quota_warnings(q, threshold=0.8, now=before)
     assert warning.startswith("Claude 5-hour quota at 85%, resets ")
-    assert quota_warnings(q, threshold=0.9) == []
+    assert quota_warnings(q, threshold=0.9, now=before) == []
     assert quota_warnings(None, threshold=0.0) == []
+
+
+def test_a_quota_window_that_has_reset_no_longer_warns() -> None:
+    now = datetime.now(UTC)
+    over = QuotaSnapshot(five_hour=0.95, five_hour_resets_at=now - timedelta(minutes=1))
+    current = QuotaSnapshot(five_hour=0.95, five_hour_resets_at=now + timedelta(hours=1))
+    assert quota_warnings(over, 0.8) == []
+    assert len(quota_warnings(current, 0.8)) == 1

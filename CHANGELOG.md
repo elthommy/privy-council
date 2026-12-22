@@ -2,8 +2,12 @@
 
 All notable changes, by milestone. Dates are when each milestone was built.
 
-## Unreleased (2026-10-25 – 2026-12-21)
+## Unreleased (2026-10-25 – 2026-12-22)
 
+- **Saved sessions reopen in three cases that failed or went wrong**: a message holding a Unicode line separator (common in pasted text) or an event a crash left half-written made the whole session unreadable; and a session killed during the Chair's lookups replayed the finished round with the next round's turns. It now resumes at the next round.
+- **An empty reply counts as no answer**: a model that spends its whole output cap thinking had a blank message posted as its turn, or as the synthesis. The turn is now skipped with a notice, and an empty synthesis can be retried with `/close`.
+- A call moved to the local fallback model after a Claude usage limit keeps its own output cap (the Chair's updates had half the room). A notes reply of "- NONE" is no longer saved as a note.
+- A Claude quota warning stops once the quota window it was read in has reset. After a break, the old warning also kept the Chair from looking up what your answer changed.
 - **Members on a model that always thinks keep their memory notes**: the notes call allowed 400 tokens, and mistral-5-nano's thinking used them up, so its notes came out empty or cut mid-sentence. A local model that thinks now gets at least its persona's own `max_output_tokens` on every call. `scripts/replay_notes.py` has a `--max-output` option, and runs on a root with no notes yet.
 - **mistral-5-nano fixes its own flagged drafts** (`repair = true`): on a small bench it fixed 6 planted faults out of 6. The settings for muse-glimmer, which no persona uses any more, are gone from `config.toml`.
 - **Strategist, Meta and Pragmatist move to mistral-5-nano** (`mistral-5-nano:latest`, 53 GB, needs Ollama 0.40.25), a new model family for the councils. Geopolitics, history and gacha no longer seat two members on qwen4, and Pragmatist answers in about a minute instead of 2 to 5 on muse-glimmer. On replayed turns it was careful with sources and conceded errors cleanly; answers are shorter, and take about twice as long as on qwen4. It always thinks, so these personas set `max_output_tokens: 4000`.

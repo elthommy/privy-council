@@ -170,16 +170,23 @@ def cap_warnings(
     return warnings
 
 
-def quota_warnings(quota: QuotaSnapshot | None, threshold: float) -> list[str]:
-    """Warn when a Pro quota window is at or above `threshold` utilization."""
+def quota_warnings(
+    quota: QuotaSnapshot | None, threshold: float, now: datetime | None = None
+) -> list[str]:
+    """Warn when a Pro quota window is at or above `threshold` utilization.
+
+    A window whose reset time has passed is skipped: the snapshot is the last call's,
+    and after a break it describes a window that is over.
+    """
     if quota is None:
         return []
+    now = now or datetime.now(UTC)
     warnings = []
     for label, used, resets in [
         ("5-hour", quota.five_hour, quota.five_hour_resets_at),
         ("7-day", quota.seven_day, quota.seven_day_resets_at),
     ]:
-        if used is not None and used >= threshold:
+        if used is not None and used >= threshold and (resets is None or resets > now):
             when = f", resets {resets.astimezone():%a %H:%M}" if resets else ""
             warnings.append(f"Claude {label} quota at {used:.0%}{when}")
     return warnings
