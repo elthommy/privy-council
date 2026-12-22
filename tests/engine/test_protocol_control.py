@@ -248,3 +248,60 @@ async def test_more_survives_a_resume(tmp_path: Path, personas: dict[str, Person
     resumed = Resumed(h, h.store.directory, personas, responder)
     assert resumed.engine.max_rounds == 3
     assert resumed.engine.phase is Phase.ROUND
+
+
+async def test_an_empty_reply_is_a_missed_turn(
+    tmp_path: Path, personas: dict[str, Persona]
+) -> None:
+    base = standard_responder([decision([("rigor", "a")])])
+
+    def respond(req: CompletionRequest) -> Reply:
+        """Rigor's model spends its whole output on thinking."""
+        return " \n" if req.tag.persona == "rigor" and req.tag.purpose == "turn" else base(req)
+
+    h = Harness(tmp_path, personas, respond)
+    await h.engine.step()
+    await h.engine.step()
+    assert h.texts("rigor") == []
+    assert any("Rigor" in t and "empty reply" in t for t in h.texts("system"))
+
+
+async def test_an_empty_synthesis_can_be_retried(
+    tmp_path: Path, personas: dict[str, Persona]
+) -> None:
+    base = standard_responder([decision(stop=True, reason="done")])
+    replies: list[Reply] = ["", "## Consensus\nKeep 3 months."]
+
+    def respond(req: CompletionRequest) -> Reply:
+        """The first synthesis comes back empty."""
+        return replies.pop(0) if req.tag.purpose == "synthesis" else base(req)
+
+    h = Harness(tmp_path, personas, respond)
+    await h.engine.step()
+    await h.engine.step()
+    await h.engine.close()
+    assert h.state() is SessionState.ERROR_RECOVERABLE
+    await h.engine.close()
+    assert h.state() is SessionState.CLOSED
+    assert "Keep 3 months" in (h.store.directory / "synthesis.md").read_text(encoding="utf-8")
+
+
+async def test_local_fallback_keeps_the_calls_output_cap(
+    tmp_path: Path, personas: dict[str, Persona]
+) -> None:
+    limited = {"on": False}
+    base = standard_responder([decision([("rigor", "a")])])
+
+    def respond(req: CompletionRequest) -> Reply:
+        """Hit the usage limit on the moderator's update."""
+        if req.tag.purpose == "moderate" and not limited["on"]:
+            limited["on"] = True
+            return BackendRateLimitError("limit", None)
+        return base(req)
+
+    h = Harness(tmp_path, personas, respond, fallback=True)
+    await h.engine.step()
+    await h.engine.step()
+    [asked] = [r for r in h.claude.requests if r.tag.purpose == "moderate"]
+    [rerouted] = [r for r in h.ollama.requests if r.tag.purpose == "moderate"]
+    assert rerouted.max_output_tokens == asked.max_output_tokens

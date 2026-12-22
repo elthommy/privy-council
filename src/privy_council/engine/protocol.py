@@ -452,8 +452,7 @@ class DebateEngine(DocumentFlow, MemoryFlow, RosterFlow, ReviewFlow, DossierFlow
                 await self._member_turn(turn)
         if self._pause_requested:
             return  # the round stays in progress; the next step resumes it
-        await self._moderate()
-        rt.round_in_progress = False
+        await self._moderate()  # ends the round
         self._save()
 
     async def _look_up_answers(self) -> None:
@@ -683,6 +682,10 @@ class DebateEngine(DocumentFlow, MemoryFlow, RosterFlow, ReviewFlow, DossierFlow
         if decision is not None:
             self._record_flaws(self._moderator_flaws(decision))
         planned = self._apply_decision(decision, stats, last_round)
+        # `pending` now holds the next round: a crash during the lookups below (minutes)
+        # must not resume this one with those turns.
+        rt.round_in_progress = False
+        self._save()
         if decision is not None:
             await self._follow_decision(decision, planned)
 

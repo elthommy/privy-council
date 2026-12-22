@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from privy_council.backends.base import (
+    BackendOutputError,
     BackendRateLimitError,
     CallTag,
     ChatMessage,
@@ -70,6 +71,9 @@ from privy_council.util.tokens import estimate_tokens
 
 log = logging.getLogger(__name__)
 
+EMPTY_REPLY = "{model} gave an empty reply"
+EMPTY_REPLY_CAPPED = EMPTY_REPLY + " (it spent its whole output cap thinking?)"
+
 # Calls that keep the language they're given: a consolidation rewrites notes from
 # sessions in either language and must not translate them.
 _LANGUAGE_FREE_PURPOSES = frozenset({"consolidate"})
@@ -79,6 +83,17 @@ _LANGUAGE_RESERVE_TOKENS = 2 * max(
 )
 
 Listener = Callable[[Event], None]
+
+
+def _check_not_empty(req: CompletionRequest, result: CompletionResult) -> None:
+    """Raise BackendOutputError if a text reply is blank, so callers skip or retry it.
+
+    A model that always thinks (mistral-5-nano) can spend its cap before the answer: the
+    blank text was posted as a turn. JSON replies are checked by their own parsers.
+    """
+    if req.json_schema is None and not result.text.strip():
+        reason = EMPTY_REPLY_CAPPED if result.truncated else EMPTY_REPLY
+        raise BackendOutputError(reason.format(model=req.model))
 
 
 class EngineCore:
@@ -350,7 +365,9 @@ class EngineCore:
             )
         on_text = self._typing_sink(persona.slug) if stream else None
         try:
-            return await route.backend.complete(req, on_text), route.fallback
+            result = await route.backend.complete(req, on_text)
+            _check_not_empty(req, result)
+            return result, route.fallback
         except BackendRateLimitError:
             if (
                 route.kind is not BackendKind.CLAUDE_CLI
@@ -367,6 +384,7 @@ class EngineCore:
                 purpose,
                 messages=messages,
                 json_schema=json_schema,
+                max_output=max_output,
                 model=model,
                 stream=stream,
             )

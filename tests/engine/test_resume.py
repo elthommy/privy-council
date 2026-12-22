@@ -293,3 +293,30 @@ def test_resume_notice_variants() -> None:
     assert "writes the synthesis" in resume_notice(meta)
     meta.state = SessionState.ERROR_RECOVERABLE
     assert resume_notice(meta) == "Resumed after an error. /step retries"
+
+
+async def test_a_crash_during_the_moderators_lookups_resumes_at_the_next_round(
+    tmp_path: Path, personas: dict[str, Persona]
+) -> None:
+    lookups = decision([("rigor", "answer @Compounder")])
+    lookups["research"] = ["first figure", "second figure"]
+    base = standard_responder([lookups, decision([("rigor", "again")])])
+
+    def second_lookup(req: CompletionRequest) -> bool:
+        """Hang on the second search, once the first one's note is saved."""
+        return req.tag.purpose == "research" and "second figure" in req.messages[0].content
+
+    claude = HangingBackend(second_lookup, responder=base, name="claude")
+    h = Harness(tmp_path, personas, base, claude=claude)
+    await h.engine.step()
+    running = asyncio.create_task(h.engine.step())
+    await asyncio.wait_for(claude.hung.wait(), 5)
+    killed = kill_snapshot(h)
+    running.cancel()
+
+    r = Resumed(h, killed, personas, standard_responder([decision([("rigor", "again")])]))
+    rt = r.engine.meta.runtime
+    assert not rt.round_in_progress
+    assert [t.speaker for t in rt.pending] == ["rigor"]
+    await r.engine.step()
+    assert rt.round == 2
