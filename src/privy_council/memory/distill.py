@@ -205,7 +205,9 @@ def parse_notes(text: str) -> list[str]:
     notes = bullet_lines(stripped)
     if not notes:
         notes = [next(line for line in stripped.splitlines() if line.strip())]
-    return [_shorten(n) for n in notes if n.strip()][:MAX_NOTES]
+    # "- NONE" or "**NONE**" is still no note.
+    real = [n for n in notes if n.strip(" *_.").upper() not in ("", prompts.NOTES_NONE)]
+    return [_shorten(n) for n in real][:MAX_NOTES]
 
 
 def _shorten(note: str) -> str:

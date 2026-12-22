@@ -52,6 +52,8 @@ def test_parse_notes() -> None:
     assert parse_notes("Here you go:\n- one\n- two\n- three\n- four") == ["one", "two", "three"]
     assert parse_notes("NONE") == []
     assert parse_notes("none.") == []
+    assert parse_notes("- NONE") == parse_notes("**NONE**") == []
+    assert parse_notes("- None of the banners fit") == ["None of the banners fit"]
     assert parse_notes("") == []
     assert parse_notes("\nJust a sentence.\nAnd more.") == ["Just a sentence."]
     long = parse_notes("- " + "word " * 100)[0]
