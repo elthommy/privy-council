@@ -7,6 +7,7 @@ conveniences rewritten at boundaries.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import shutil
@@ -33,6 +34,8 @@ from privy_council.models.session import (
     SessionMeta,
     VoteTaken,
 )
+
+log = logging.getLogger(__name__)
 
 SESSIONS_DIR = "sessions"
 TRANSCRIPT_JSONL = "transcript.jsonl"
@@ -145,6 +148,7 @@ class SessionStore:
         """Reopen a saved session (for resume) and point `latest` at it."""
         store = cls(directory, nicks)
         store.created = store.load_meta().created_at
+        store._drop_torn_event()
         _point_latest(directory.parent, directory.name)
         return store
 
@@ -246,8 +250,19 @@ class SessionStore:
         path = self.directory / TRANSCRIPT_JSONL
         if not path.is_file():
             return []
-        lines = path.read_text(encoding="utf-8").splitlines()
+        # On "\n" only: splitlines() also cuts at U+2028 or U+0085, which JSON leaves
+        # as they are inside a text. What follows the last "\n" is a half-written event.
+        lines = path.read_bytes().split(b"\n")[:-1]
         return [EVENT_ADAPTER.validate_json(line) for line in lines if line.strip()]
+
+    def _drop_torn_event(self) -> None:
+        """Cut an event a crash left half-written, or the next one would join its line."""
+        path = self.directory / TRANSCRIPT_JSONL
+        data = path.read_bytes() if path.is_file() else b""
+        whole = data.rfind(b"\n") + 1
+        if whole < len(data):
+            log.warning("%s: dropped a half-written event (%d bytes)", self.id, len(data) - whole)
+            os.truncate(path, whole)
 
     def save_meta(self, meta: SessionMeta) -> None:
         """Rewrite session.json."""

@@ -60,6 +60,30 @@ def test_append_and_read_back(tmp_path: Path) -> None:
     assert "<Rigor>** careful" in md and "<User>** noted" in md and "*notice*" in md
 
 
+@pytest.mark.parametrize("char", ["\u2028", "\u2029", "\u0085"])
+def test_unicode_line_breaks_in_a_message_read_back(tmp_path: Path, char: str) -> None:
+    store = SessionStore.create(tmp_path, "finance", "Topic", NOW)
+    event = MessageEvent(message=Message(speaker="user", text=f"one{char}two"))
+    store.append(event)
+    assert store.events() == [event]
+
+
+def test_a_half_written_event_is_dropped_on_reopen(tmp_path: Path) -> None:
+    store = SessionStore.create(tmp_path, "finance", "Topic", NOW)
+    store.save_meta(
+        SessionMeta(id=store.id, council="finance", topic="Topic", moderator="c", members=["a"])
+    )
+    first = MessageEvent(message=Message(speaker="user", text="whole"))
+    second = MessageEvent(message=Message(speaker="user", text="after the crash"))
+    store.append(first)
+    with (store.directory / "transcript.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write('{"kind":"mess')
+    assert store.events() == [first]
+    reopened = SessionStore.open(store.directory)
+    reopened.append(second)
+    assert reopened.events() == [first, second]
+
+
 def test_meta_state_and_synthesis(tmp_path: Path) -> None:
     store = SessionStore.create(tmp_path, "finance", "Topic", NOW)
     meta = SessionMeta(
